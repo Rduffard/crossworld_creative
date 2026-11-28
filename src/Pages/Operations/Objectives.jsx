@@ -134,10 +134,12 @@ export default function Objectives({ api, openJob, initialId, initialProjectId, 
         <pre>{selected.instruction}</pre>
         <ObjectiveReviews api={api} objective={selected} openJob={openJob} />
         <h3>Acceptance criteria</h3>
+        {selected.status === "active" && selected.autonomousMigration?.ownerAcceptance &&
+          <p><a href="/operations?workspace=approvals">Review the verified delivery in Approvals</a></p>}
         <ol>{selected.criteria.map((criterion) => <li key={criterion.id}>
           <strong>{criterion.text}</strong>
           <p>{criterion.review ? `${criterion.review.decision} · ${criterion.review.evidence}` : "Pending review"}</p>
-          {selected.status === "active" && <details>
+          {selected.status === "active" && !selected.autonomousMigration?.ownerAcceptance && <details>
             <summary>Record review</summary>
             <form onSubmit={(event) => review(event, criterion.id)}>
               <label>Evidence<textarea name="evidence" required maxLength={1200} /></label>

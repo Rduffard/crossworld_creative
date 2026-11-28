@@ -1,6 +1,49 @@
 import { useEffect, useRef, useState } from "react";
 import RemoteLifecycle from "./RemoteLifecycle";
 
+function DeliveryDecision({ delivery, criterion, api, refresh }) {
+  const [evidence, setEvidence] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function review(event) {
+    event.preventDefault();
+    const decision = event.nativeEvent.submitter?.value;
+    if (!decision || !evidence.trim() || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await api("/objectives/" + delivery._id + "/criteria/" + criterion.id + "/review", {
+        method: "POST",
+        body: { decision, evidence: evidence.trim(), revision: delivery.revision,
+          qaJobId: delivery.autonomousDelivery.qaJobId },
+      });
+      refresh(decision);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <details>
+    <summary>Review acceptance criterion</summary>
+    <form onSubmit={review}>
+      <fieldset disabled={pending}>
+        <legend>{criterion.text}</legend>
+        <label>Decision evidence or reason
+          <textarea required maxLength={1200} value={evidence} onChange={event => setEvidence(event.target.value)} />
+        </label>
+        <div className="operations__modes">
+          <button type="submit" value="accepted">Accept criterion</button>
+          <button type="submit" value="rejected">Reject criterion</button>
+        </div>
+      </fieldset>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  </details>;
+}
+
 export default function ExecutionApprovals({ api, openJob }) {
   const [approvals, setApprovals] = useState(null);
   const [error, setError] = useState("");
@@ -71,13 +114,26 @@ export default function ExecutionApprovals({ api, openJob }) {
   }
 
   return <section aria-label="Execution approvals">
+    <div role="status" ref={result} tabIndex={-1}>{notice && <p>{notice}</p>}</div>
     {deliveryError && <p role="alert">Could not load deliverables awaiting acceptance. {deliveryError}</p>}
     {deliveries.length > 0 && <>
       <h3>Deliverables awaiting owner acceptance</h3>
       <ul className="operations__feed">{deliveries.map(delivery => <li key={delivery._id}>
         <strong>{delivery.title}</strong>
+        <button type="button" onClick={() => openJob(delivery.autonomousDelivery.sourceJobId)}>Inspect deliverable evidence</button>
         <button type="button" onClick={() => openJob(delivery.autonomousDelivery.qaJobId)}>Inspect independent QA</button>
+        {delivery.qaEvidence && <details>
+          <summary>QA evidence and limitations</summary>
+          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{delivery.qaEvidence}</p>
+        </details>}
         <a href={"/operations?workspace=objectives&source=objective&record=" + encodeURIComponent(delivery._id)}>Open acceptance criteria</a>
+        {delivery.criteria?.filter(criterion => criterion.review?.decision !== "accepted").map(criterion =>
+          <DeliveryDecision key={criterion.id + ":" + delivery.revision} delivery={delivery} criterion={criterion} api={api}
+            refresh={decision => {
+              setDeliveries(items => items.filter(item => item._id !== delivery._id));
+              setNotice(delivery.title + " criterion " + decision + ".");
+              setVersion(value => value + 1);
+            }} />)}
       </li>)}</ul>
     </>}
     <h3>Execution approvals</h3>
@@ -92,7 +148,6 @@ export default function ExecutionApprovals({ api, openJob }) {
       </li>
     )}</ul>}
     <h3>Blueprint approvals</h3>
-    <div role="status" ref={result} tabIndex={-1}>{notice && <p>{notice}</p>}</div>
     {candidateError && <p role="alert">{candidateError}</p>}
     {!candidates && !candidateError && <p role="status">Checking Blueprint approvals…</p>}
     {candidates?.length === 0 && <p>No Blueprint candidates awaiting approval.</p>}
