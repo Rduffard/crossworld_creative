@@ -28,6 +28,7 @@ function DeliveryDecision({ delivery, criterion, api, refresh }) {
 
   return <details>
     <summary>Review acceptance criterion</summary>
+    {criterion.review?.decision === "accepted" && <p>Previously accepted for an earlier delivery.</p>}
     <form onSubmit={review}>
       <fieldset disabled={pending}>
         <legend>{criterion.text}</legend>
@@ -122,12 +123,13 @@ export default function ExecutionApprovals({ api, openJob }) {
         <strong>{delivery.title}</strong>
         <button type="button" onClick={() => openJob(delivery.autonomousDelivery.sourceJobId)}>Inspect deliverable evidence</button>
         <button type="button" onClick={() => openJob(delivery.autonomousDelivery.qaJobId)}>Inspect independent QA</button>
-        {delivery.qaEvidence && <details>
+        {delivery.qaEvidence ? <details>
           <summary>QA evidence and limitations</summary>
           <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{delivery.qaEvidence}</p>
-        </details>}
+        </details> : <p>Independent QA evidence is unavailable. Acceptance is on hold.</p>}
         <a href={"/operations?workspace=objectives&source=objective&record=" + encodeURIComponent(delivery._id)}>Open acceptance criteria</a>
-        {delivery.criteria?.filter(criterion => criterion.review?.decision !== "accepted").map(criterion =>
+        {delivery.qaEvidence && delivery.criteria?.filter(criterion => criterion.review?.decision !== "accepted" ||
+          criterion.review.qaJobId !== delivery.autonomousDelivery.qaJobId).map(criterion =>
           <DeliveryDecision key={criterion.id + ":" + delivery.revision} delivery={delivery} criterion={criterion} api={api}
             refresh={decision => {
               setDeliveries(items => items.filter(item => item._id !== delivery._id));
