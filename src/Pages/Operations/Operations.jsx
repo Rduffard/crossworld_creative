@@ -355,7 +355,7 @@ export default function Operations() {
   function setPage(target, group, id, options) {
     const slug = workspaces.find(([, name]) => name === target)?.[0];
     if (!slug) return;
-    const next = new URLSearchParams(params);
+    const next = target === "Approvals" ? new URLSearchParams() : new URLSearchParams(params);
     next.set("workspace", slug);
     next.delete("compose");
     if (group && id) {
