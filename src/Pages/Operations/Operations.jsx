@@ -371,11 +371,10 @@ function Overview({ hosts }) {
         onClick={() => changeMode(mode)}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}
     </div>}
     {(savingMode || confirmedMode) && <p role="status">{savingMode ? "Applying " + savingMode + "…" : "Confirmed " + confirmedMode + "."}</p>}
-    <h2>Owner attention</h2>
-    {service?.ownerDecisionRequired && <p>{service.reason || "A managed execution requires an owner decision."}
+    {service?.ownerDecisionRequired && <section><h3>Owner attention</h3><p>{service.reason || "A managed execution requires an owner decision."}
       {service.decision?.kind === "execution" && <> <Link to={"?view=activity&job=" + service.decision.id}>View execution</Link></>}
-    </p>}
-    <h2>Recent executions</h2>
+    </p></section>}
+    <h3>Recent executions</h3>
     <ul className="ops-list">{recent?.map(job => <li key={job._id}><strong>{title(job)}</strong><span>{job.status}</span>
       {job.error && <span>{job.error}</span>}</li>)}</ul>
   </section>;
