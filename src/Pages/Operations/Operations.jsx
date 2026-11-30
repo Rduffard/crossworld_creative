@@ -46,6 +46,36 @@ function Reply({ text }) {
     index % 2 ? <pre key={index}><code>{part.trimEnd()}</code></pre> : <div key={index}>{part}</div>);
 }
 
+function ExecutionPermission({ job }) {
+  const [decision, setDecision] = useState(null);
+  const [error, setError] = useState("");
+  const approval = job.approval;
+  if (approval?.state !== "pending") return null;
+
+  async function choose(choice) {
+    setDecision(approval.id);
+    setError("");
+    try {
+      await api("/jobs/" + job._id + "/approval", {
+        method: "POST", body: { id: approval.id, choice },
+      });
+    } catch (failure) {
+      setError(failure.message);
+      setDecision(null);
+    }
+  }
+
+  return <section>
+    <p>{approval.operation || approval.title || "Execution permission requested"}</p>
+    {approval.paths?.length > 0 && <ul>{approval.paths.map(path => <li key={path}>{path}</li>)}</ul>}
+    {approval.reason && <p>{approval.reason}</p>}
+    {approval.canApprove && <button type="button" disabled={decision === approval.id}
+      onClick={() => choose("approve")}>Allow execution permission</button>}
+    <button type="button" disabled={decision === approval.id} onClick={() => choose("deny")}>Deny permission</button>
+    {error && <p role="alert">{error}</p>}
+  </section>;
+}
+
 function Transcript({ id, live, speaker, children }) {
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
@@ -82,6 +112,7 @@ function Transcript({ id, live, speaker, children }) {
     {job && <>
       <header><strong>{job.assigneeName ? "Assignment" : "Owner"}</strong><span>{job.status}</span></header>
       <div className="ops-content">{job.prompt}</div>
+      <ExecutionPermission job={job} />
       {(response.length > 0 || preview) && <div className="ops-content ops-reply">
         <strong>{speaker || job.assigneeName || (job.studioTools ? "First Mate" : "Codex")}</strong>
         <Reply text={response.length ? response.map(event => event.text).join("") : preview.text} />
@@ -254,13 +285,6 @@ function Conversation({ firstMate, hosts, selected, select }) {
             <label>Steer active turn<input name="steer" required /></label>
             <button disabled={busy}>Send instruction</button>
           </form>}
-          {job.approval?.state === "pending" && <div>
-            <p>{job.approval.summary || job.approval.title || "Execution approval requested"}</p>
-            {["approve", "deny"].filter(choice => choice === "deny" || job.approval.canApprove).map(choice =>
-              <button key={choice} disabled={busy} onClick={() => action(() => api("/jobs/" + job._id + "/approval", {
-                method: "POST", body: { id: job.approval.id, choice },
-              }))}>{choice === "approve" ? "Approve" : "Deny"}</button>)}
-          </div>}
           {firstMate && job.studioTools && <ObjectiveProposal job={job} action={action} busy={busy} />}
           {job.delegatedReview && <p>Independent QA {job.delegatedReview.status}
             {job.delegatedReview.assigneeName && " · " + job.delegatedReview.assigneeName}</p>}
