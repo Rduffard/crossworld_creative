@@ -317,37 +317,6 @@ function Settings({ hosts }) {
   </section>;
 }
 
-function DeliveryCriterion({ delivery, criterion }) {
-  const [result, setResult] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function review(event) {
-    event.preventDefault();
-    const decision = event.nativeEvent.submitter?.value;
-    const evidence = new FormData(event.currentTarget).get("evidence").trim();
-    if (!decision || !evidence || busy) return;
-    setBusy(true);
-    try {
-      await api("/objectives/" + delivery._id + "/criteria/" + criterion.id + "/review", {
-        method: "POST", body: { decision, evidence, revision: delivery.revision, qaJobId: delivery.autonomousDelivery.qaJobId },
-      });
-      setResult("Criterion " + decision + ".");
-    } catch (failure) {
-      setResult(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return <form onSubmit={review}>
-    <fieldset disabled={busy}>
-      <legend>{criterion.text}</legend>
-      <label>Decision evidence <textarea name="evidence" required maxLength={1200} rows={2} /></label>
-      <button value="accepted">Accept criterion</button>
-      <button value="rejected">Reject criterion</button>
-    </fieldset>
-    {result && <p role="status">{result}</p>}
-  </form>;
-}
-
 function Activity({ jobId }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -377,7 +346,6 @@ function Activity({ jobId }) {
 function Overview({ hosts }) {
   const [jobs, jobsError] = useFeed("/jobs?compact=true");
   const [service, serviceError] = useFeed("/executive-service");
-  const [deliveries, deliveryError] = useFeed("/approvals/autonomous-deliveries");
   const [error, setError] = useState("");
   const [savingMode, setSavingMode] = useState("");
   const [confirmedMode, setConfirmedMode] = useState("");
@@ -395,7 +363,7 @@ function Overview({ hosts }) {
   const recent = jobs?.filter(job => active(job) || ["completed", "interrupted", "failed"].includes(job.status)).slice(0, 8);
   return <section>
     <RelaySummary hosts={hosts} />
-    {(error || serviceError || jobsError || deliveryError) && <p role="alert">{error || serviceError || jobsError || deliveryError}</p>}
+    {(error || serviceError || jobsError) && <p role="alert">{error || serviceError || jobsError}</p>}
     {service && <div className="ops-controls" aria-label="Managed execution controls">
       <span>Managed work {service.mode || service.state}</span>
       {["run", "pause", "stop"].map(mode => <button key={mode} className={mode === "stop" ? "ops-stop" : undefined}
@@ -407,16 +375,6 @@ function Overview({ hosts }) {
     {service?.ownerDecisionRequired && <p>{service.reason || "A managed execution requires an owner decision."}
       {service.decision?.kind === "execution" && <> <Link to={"?view=activity&job=" + service.decision.id}>View execution</Link></>}
     </p>}
-    {deliveries?.length > 0 && deliveries.map(delivery => <details key={delivery._id}>
-      <summary>{delivery.title} awaits acceptance</summary>
-      {delivery.qaEvidence ? <>
-        <p className="ops-content">{delivery.qaEvidence}</p>
-        {delivery.criteria?.filter(criterion => criterion.review?.decision !== "accepted" ||
-          criterion.review.qaJobId !== delivery.autonomousDelivery.qaJobId).map(criterion =>
-          <DeliveryCriterion key={criterion.id} delivery={delivery} criterion={criterion} />)}
-      </> : <p>Independent QA evidence is unavailable.</p>}
-    </details>)}
-    {deliveries && !deliveries.length && service && !service.ownerDecisionRequired && <p>No decisions reported.</p>}
     <h2>Recent executions</h2>
     <ul className="ops-list">{recent?.map(job => <li key={job._id}><strong>{title(job)}</strong><span>{job.status}</span>
       {job.error && <span>{job.error}</span>}</li>)}</ul>
