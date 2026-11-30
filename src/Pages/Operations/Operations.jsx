@@ -1,5 +1,5 @@
-﻿import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { requestJson } from "../../utils/api";
 import "./Operations.css";
 
@@ -158,6 +158,7 @@ function ObjectiveProposal({ job, action, busy }) {
 }
 
 function Conversation({ firstMate, hosts, selected, select }) {
+  const promptField = useRef(null);
   const historyFilter = firstMate ? "firstMate=true" : "directCodex=true";
   const [history, historyError] = useFeed("/jobs?" + historyFilter + "&archived=false&compact=true");
   const [turns, turnError] = useFeed(selected ? "/jobs?session=" + selected + "&compact=true" : null);
@@ -230,7 +231,7 @@ function Conversation({ firstMate, hosts, selected, select }) {
       {(error || turnError || historyError) && <p role="alert">{error || turnError || historyError}</p>}
       {selected && !turns && <p role="status">Loading conversation…</p>}
       {turns && !last && <p role="status">This conversation is unavailable. Select a conversation or start a new one.</p>}
-      {last && <a href="#ops-prompt">Go to prompt</a>}
+      {last && <button type="button" onClick={() => promptField.current?.focus()}>Go to prompt</button>}
       <div className="ops-transcript">
       {[...turns || empty].reverse().filter(allowed).map(turn => <Transcript key={turn._id} id={turn._id}
         speaker={firstMate ? "First Mate" : "Codex"} live={active(turn)}>
@@ -272,7 +273,7 @@ function Conversation({ firstMate, hosts, selected, select }) {
           firstMate, models, model, setModel, efforts,
         }} />}
         <label>{last ? "Continue conversation" : firstMate ? "Message First Mate" : "Prompt"}<textarea id="ops-prompt"
-          required rows={4} maxLength={host?.promptLimit || 12000} value={prompt}
+          ref={promptField} required rows={4} maxLength={host?.promptLimit || 12000} value={prompt}
           onChange={event => setPrompt(event.target.value)} /></label>
         <button disabled={busy || submitting || !prompt.trim() || !host?.online || !efforts.length || active(last) || Boolean(selected && !last)}>Send</button>
         {!host?.online && <span> Connect an authorized relay to send a prompt.</span>}
@@ -404,7 +405,7 @@ function Overview({ hosts }) {
     {(savingMode || confirmedMode) && <p role="status">{savingMode ? "Applying " + savingMode + "…" : "Confirmed " + confirmedMode + "."}</p>}
     <h2>Owner attention</h2>
     {service?.ownerDecisionRequired && <p>{service.reason || "A managed execution requires an owner decision."}
-      {service.decision?.kind === "execution" && <> <a href={"?view=activity&job=" + service.decision.id}>View execution</a></>}
+      {service.decision?.kind === "execution" && <> <Link to={"?view=activity&job=" + service.decision.id}>View execution</Link></>}
     </p>}
     {deliveries?.length > 0 && deliveries.map(delivery => <details key={delivery._id}>
       <summary>{delivery.title} awaits acceptance</summary>
