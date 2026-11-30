@@ -8,16 +8,13 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "verify:operations": "node scripts/verify-operations.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.6",
-    "remark-gfm": "^4.0.1",
     "three": "0.187.0"
   },
   "devDependencies": {
