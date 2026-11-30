@@ -66,7 +66,7 @@
 .studio-brand b { display: block; color: var(--studio-gold); }
 .studio-nav__links, .studio-nav__utilities { display: flex; align-items: center; gap: .3rem; }
 .studio-nav__links { justify-content: center; }
-.studio-nav__links a, .studio-signin, .studio-hq, .studio-account > button {
+.studio-nav__links a, .studio-signin, .studio-operations, .studio-account > button {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -83,16 +83,7 @@
   border-color: var(--studio-gold);
   background: linear-gradient(125deg, #ffc7841f 0 89%, transparent 90%);
 }
-.studio-hq { gap: .6rem; color: var(--studio-gold); }
-.studio-hq__mark {
-  display: inline-block;
-  width: .65rem;
-  height: .65rem;
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
-  box-shadow: inset 0 0 0 2px #151720;
-  background: currentColor;
-}
+.studio-operations { color: var(--studio-gold); }
 .studio-account { position: relative; min-width: 0; }
 .studio-account > button { max-width: 12rem; gap: .5rem; border-radius: 0; background: #272333; box-shadow: none; }
 .studio-account__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -366,7 +357,7 @@
   .studio-nav__links a { font-size: .8rem; }
   .studio-account__name { display: none; }
   .studio-account__label { display: inline; }
-  .studio-hq { font-size: .75rem; padding-inline: .3rem; gap: .35rem; }
+  .studio-operations { font-size: .75rem; padding-inline: .3rem; }
   .studio-nav__utilities { gap: .1rem; }
   .studio-heading { min-height: 11.5rem; }
   .studio-threshold { align-items: end; min-height: 35rem; }

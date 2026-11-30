@@ -6,7 +6,9 @@
 .ops button, .ops select, .ops textarea, .ops input { font: inherit; min-height: 2.6rem; color: inherit; background: #222937; border: 1px solid #556176; border-radius: .4rem; padding: .4rem .65rem; }
 .ops button { cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .ops button[aria-current] { background: #293d58; border-color: #9dc6ff; }
+.ops button.ops-stop { border-color: #c4786c; color: #ffb9ac; }
 .ops button:disabled { opacity: .57; cursor: default; }
+.ops a { color: #acd2ff; }
 .ops :focus-visible { outline: 2px solid #a6cbff; outline-offset: 2px; }
 .ops [role="alert"] { color: #ffb9ac; }
 .ops-conversation { display: grid; grid-template-columns: minmax(11rem, 17rem) minmax(0, 1fr); gap: 1rem; }
@@ -15,9 +17,12 @@
 .ops-conversation aside li { margin: .3rem 0; }
 .ops-conversation aside li button { width: 100%; }
 .ops-turn, .ops-compose { background: #191f29; border: 1px solid #394253; border-radius: .55rem; padding: .85rem; margin-bottom: .8rem; min-width: 0; }
+.ops-transcript { max-height: 55dvh; overflow-y: auto; margin-block: .65rem; }
+.ops-transcript:empty { display: none; }
 .ops-turn header { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .65rem; }
 .ops-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ops-reply, .ops-event { border-top: 1px solid #394253; margin-top: .75rem; padding-top: .65rem; }
+.ops-reply pre { overflow: auto; padding: .65rem; border-radius: .4rem; background: #10141b; white-space: pre; }
 .ops-turn details { margin: .75rem 0; }
 .ops summary { cursor: pointer; }
 .ops-config { border: 1px solid #394253; margin: 0 0 .65rem; }
@@ -26,6 +31,7 @@
 .ops textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .ops-compose > button { margin-top: .6rem; }
 .ops-list li { border-bottom: 1px solid #394253; padding: .55rem 0; }
+.ops-list details { min-width: 0; overflow-wrap: anywhere; }
 .ops-list .ops-turn { flex-basis: 100%; }
 .ops-steer { align-items: end; }
 @media (max-width: 660px) {
@@ -33,4 +39,5 @@
   .ops-conversation { grid-template-columns: minmax(0, 1fr); }
   .ops-conversation aside { border-right: 0; border-bottom: 1px solid #394253; padding: 0 0 .65rem; }
   .ops-conversation aside ul { max-height: 9rem; overflow: auto; }
+  .ops-transcript { max-height: 48dvh; }
 }

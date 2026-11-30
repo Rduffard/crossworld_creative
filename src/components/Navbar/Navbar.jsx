@@ -54,8 +54,8 @@ function Navbar() {
         </nav>
         <div className="studio-nav__utilities">
           {operations && (
-            <NavLink className="studio-hq" to="/operations?workspace=headquarters">
-              <span className="studio-hq__mark" aria-hidden="true" /> Operations
+            <NavLink className="studio-operations" to="/operations?view=overview">
+              Operations
             </NavLink>
           )}
           {loaded && (user ? (

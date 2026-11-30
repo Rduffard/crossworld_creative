@@ -41,7 +41,12 @@ function useFeed(path, interval = 2500) {
   return [data?.path === path ? data.value : null, error];
 }
 
-function Transcript({ id, live, children }) {
+function Reply({ text }) {
+  return text.split(/^\x60\x60\x60[^\n]*\n|^\x60\x60\x60[ \t]*(?:\n|$)/gm).map((part, index) =>
+    index % 2 ? <pre key={index}><code>{part.trimEnd()}</code></pre> : <div key={index}>{part}</div>);
+}
+
+function Transcript({ id, live, speaker, children }) {
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -62,21 +67,25 @@ function Transcript({ id, live, children }) {
       } catch (failure) {
         if (controller.signal.aborted) return;
         setError(failure.message);
-        timer = setTimeout(read, 2500);
+        if (![401, 403, 404].includes(failure.status)) timer = setTimeout(read, 2500);
       }
     }
     read();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [id, live]);
   const response = job?.events.filter(event => event.view === "response");
+  const preview = job?.events.findLast(event => event.label === "Response preview");
   const activity = job?.events.filter(event => event.view !== "response" &&
-    (event.label !== "Agent message" || !response.length));
+    event.label !== "Response preview" && (event.label !== "Agent message" || !response.length));
   return <article className="ops-turn">
     {error && <p role="alert">{error}</p>}
     {job && <>
-      <header><strong>Owner</strong><span>{job.status}</span></header>
+      <header><strong>{job.assigneeName ? "Assignment" : "Owner"}</strong><span>{job.status}</span></header>
       <div className="ops-content">{job.prompt}</div>
-      {response.length > 0 && <div className="ops-content ops-reply">{response.map(event => event.text).join("")}</div>}
+      {(response.length > 0 || preview) && <div className="ops-content ops-reply">
+        <strong>{speaker || job.assigneeName || (job.studioTools ? "First Mate" : "Codex")}</strong>
+        <Reply text={response.length ? response.map(event => event.text).join("") : preview.text} />
+      </div>}
       {job.steeringHistory?.map(entry => <p key={entry.id} className="ops-content"><strong>Steering</strong> {entry.text}</p>)}
       {activity.length > 0 && <details>
         <summary>Execution activity ({activity.length})</summary>
@@ -220,8 +229,11 @@ function Conversation({ firstMate, hosts, selected, select }) {
     <section aria-label={firstMate ? "First Mate conversation" : "Codex conversation"}>
       {(error || turnError || historyError) && <p role="alert">{error || turnError || historyError}</p>}
       {selected && !turns && <p role="status">Loading conversation…</p>}
-      {turns && !last && <p role="status">Waiting for the conversation to become available…</p>}
-      {[...turns || empty].reverse().filter(allowed).map(turn => <Transcript key={turn._id} id={turn._id} live={active(turn)}>
+      {turns && !last && <p role="status">This conversation is unavailable. Select a conversation or start a new one.</p>}
+      {last && <a href="#ops-prompt">Go to prompt</a>}
+      <div className="ops-transcript">
+      {[...turns || empty].reverse().filter(allowed).map(turn => <Transcript key={turn._id} id={turn._id}
+        speaker={firstMate ? "First Mate" : "Codex"} live={active(turn)}>
         {job => <>
           {active(job) && job.status !== "cancelling" && <button disabled={busy}
             onClick={() => action(() => api("/jobs/" + job._id + "/cancel", { method: "POST" }))}>
@@ -253,12 +265,13 @@ function Conversation({ firstMate, hosts, selected, select }) {
             {job.delegatedReview.assigneeName && " · " + job.delegatedReview.assigneeName}</p>}
         </>}
       </Transcript>)}
+      </div>
       <form className="ops-compose" onSubmit={send}>
         {!selected && <Configuration {...{
           hosts, profile, setProfile, hostId, setHostId, effort, setEffort, workspace, setWorkspace, directory, setDirectoryId,
           firstMate, models, model, setModel, efforts,
         }} />}
-        <label>{last ? "Continue conversation" : firstMate ? "Message First Mate" : "Prompt"}<textarea
+        <label>{last ? "Continue conversation" : firstMate ? "Message First Mate" : "Prompt"}<textarea id="ops-prompt"
           required rows={4} maxLength={host?.promptLimit || 12000} value={prompt}
           onChange={event => setPrompt(event.target.value)} /></label>
         <button disabled={busy || submitting || !prompt.trim() || !host?.online || !efforts.length || active(last) || Boolean(selected && !last)}>Send</button>
@@ -286,6 +299,10 @@ function Settings({ hosts }) {
       <span>Permissions {host.profiles?.join(", ") || "unavailable"}</span>
       <span>Reasoning {host.efforts?.join(", ") || "unavailable"}</span>
       {host.lastSeen && <span>Last seen {new Date(host.lastSeen).toLocaleString()}</span>}
+      {host.resources && <>
+        {Number.isFinite(host.resources.cpu) && <span>CPU {Math.round(host.resources.cpu)}%</span>}
+        {host.resources.memory && <span>Memory free {(host.resources.memory.free / 1024 ** 3).toFixed(1)} GiB</span>}
+      </>}
       {host.directDirectories?.length > 0 && <details>
         <summary>Authorized directories</summary>
         <ul>{host.directDirectories.map(entry => <li key={entry.id}>{entry.directory} · {entry.profiles.join(", ")}</li>)}</ul>
@@ -330,13 +347,14 @@ function DeliveryCriterion({ delivery, criterion }) {
   </form>;
 }
 
-function Activity() {
+function Activity({ jobId }) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [opened, setOpened] = useState("");
   const [jobs, error] = useFeed("/jobs?compact=true" + (query ? "&search=" + encodeURIComponent(query) : ""));
   return <section>
+    {jobId && <Transcript key={jobId} id={jobId} />}
     <form className="ops-steer" onSubmit={event => { event.preventDefault(); setQuery(search.trim()); }}>
       <label>Search executions<input value={search} maxLength={120} onChange={event => setSearch(event.target.value)} /></label>
       <button>Search</button>
@@ -360,13 +378,18 @@ function Overview({ hosts }) {
   const [service, serviceError] = useFeed("/executive-service");
   const [deliveries, deliveryError] = useFeed("/approvals/autonomous-deliveries");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [savingMode, setSavingMode] = useState("");
+  const [confirmedMode, setConfirmedMode] = useState("");
   async function changeMode(mode) {
-    setSaving(true);
+    setSavingMode(mode);
     setError("");
-    try { await api("/executive-service", { method: "PATCH", body: { mode } }); }
+    setConfirmedMode("");
+    try {
+      const result = await api("/executive-service", { method: "PATCH", body: { mode } });
+      setConfirmedMode(result.mode);
+    }
     catch (failure) { setError(failure.message); }
-    finally { setSaving(false); }
+    finally { setSavingMode(""); }
   }
   const recent = jobs?.filter(job => active(job) || ["completed", "interrupted", "failed"].includes(job.status)).slice(0, 8);
   return <section>
@@ -374,11 +397,15 @@ function Overview({ hosts }) {
     {(error || serviceError || jobsError || deliveryError) && <p role="alert">{error || serviceError || jobsError || deliveryError}</p>}
     {service && <div className="ops-controls" aria-label="Managed execution controls">
       <span>Managed work {service.mode || service.state}</span>
-      {["run", "pause", "stop"].map(mode => <button key={mode} disabled={saving || service.mode === mode}
+      {["run", "pause", "stop"].map(mode => <button key={mode} className={mode === "stop" ? "ops-stop" : undefined}
+        disabled={Boolean(savingMode) || service.mode === mode}
         onClick={() => changeMode(mode)}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}
     </div>}
+    {(savingMode || confirmedMode) && <p role="status">{savingMode ? "Applying " + savingMode + "…" : "Confirmed " + confirmedMode + "."}</p>}
     <h2>Owner attention</h2>
-    {service?.ownerDecisionRequired && <p>{service.reason || "A managed execution requires an owner decision."}</p>}
+    {service?.ownerDecisionRequired && <p>{service.reason || "A managed execution requires an owner decision."}
+      {service.decision?.kind === "execution" && <> <a href={"?view=activity&job=" + service.decision.id}>View execution</a></>}
+    </p>}
     {deliveries?.length > 0 && deliveries.map(delivery => <details key={delivery._id}>
       <summary>{delivery.title} awaits acceptance</summary>
       {delivery.qaEvidence ? <>
@@ -398,7 +425,9 @@ function Overview({ hosts }) {
 export default function Operations() {
   const [params, setParams] = useSearchParams();
   const [hosts, error] = useFeed("/hosts");
-  const view = tabs.find(tab => tab.toLowerCase().replace(" ", "-") === params.get("view")) || "Codex";
+  const jobId = params.get("job");
+  const requestedView = params.get("view") || (jobId ? "activity" : null);
+  const view = tabs.find(tab => tab.toLowerCase().replace(" ", "-") === requestedView) || "Codex";
   const select = id => setParams(previous => {
     const next = new URLSearchParams(previous);
     if (id) next.set("session", id); else next.delete("session");
@@ -415,7 +444,7 @@ export default function Operations() {
     {view === "Overview" && <Overview hosts={relays} />}
     {["Codex", "First Mate"].includes(view) && <Conversation key={view} firstMate={view === "First Mate"}
       hosts={relays} selected={params.get("session")} select={select} />}
-    {view === "Activity" && <Activity />}
+    {view === "Activity" && <Activity jobId={jobId} />}
     {view === "Settings" && <Settings hosts={relays} />}
   </main>;
 }
