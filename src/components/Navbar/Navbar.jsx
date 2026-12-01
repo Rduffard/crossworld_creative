@@ -1,7 +1,6 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { useOperationsAccess } from "../../hooks/useOperationsAccess";
 import { getUserDisplayName } from "../../utils/userDisplay";
 
 const destinations = [
@@ -15,7 +14,6 @@ const destinations = [
 
 function Navbar() {
   const { loaded, user, logout } = useAuth();
-  const operations = useOperationsAccess();
   const { key } = useLocation();
   const [openAt, setOpenAt] = useState(null);
   const open = openAt === key;
@@ -53,11 +51,6 @@ function Navbar() {
           ))}
         </nav>
         <div className="studio-nav__utilities">
-          {operations && (
-            <NavLink className="studio-operations" to="/operations?view=overview">
-              Operations
-            </NavLink>
-          )}
           {loaded && (user ? (
             <div className="studio-account" ref={account} onBlur={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) setOpenAt(null);

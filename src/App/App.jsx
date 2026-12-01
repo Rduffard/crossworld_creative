@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import OperationsEntrance from "../Pages/Operations/OperationsEntrance";
 
 import DashboardShell from "../components/DashboadShell/DashboardShell.jsx";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
@@ -50,7 +49,6 @@ function App() {
           <Route path="/profile" element={<Profile />} />
         </Route>
 
-        <Route path="/operations" element={<ProtectedRoute><OperationsEntrance /></ProtectedRoute>} />
         <Route path="/games/taxi-cop" element={<Navigate to="/dashboard/games/taxi-cop" replace />} />
         <Route path="/music/solo-projects" element={<Navigate to="/dashboard/music/solo-projects" replace />} />
         <Route path="/literature/:workId" element={<DashboardShell />}>
