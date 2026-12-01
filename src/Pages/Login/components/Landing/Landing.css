@@ -38,3 +38,8 @@
   gap: 22px;
   transform: translate3d(0, -20px, 0);
 }
+
+.login__operations-link {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}

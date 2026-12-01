@@ -27,6 +27,9 @@ function Landing({ phase, onEnter, onTransitionEnd }) {
         >
           Enter
         </button>
+        <a className="login__operations-link" href="/operations/">
+          Operations
+        </a>
       </div>
     </section>
   );
