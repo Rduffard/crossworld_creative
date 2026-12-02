@@ -91,6 +91,7 @@ function AccountSecuritySettingsForm({
 
     try {
       await api.signin({
+        checkOnly: true,
         email: initialValues.email,
         password: unlockPassword,
       });

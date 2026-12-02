@@ -13,7 +13,7 @@ const destinations = [
 ];
 
 function Navbar() {
-  const { loaded, user, logout } = useAuth();
+  const { loaded, user, owner, logout } = useAuth();
   const { key } = useLocation();
   const [openAt, setOpenAt] = useState(null);
   const open = openAt === key;
@@ -49,6 +49,10 @@ function Navbar() {
           {destinations.map(([to, label], index) => (
             <NavLink key={to} to={to} end={index === 0}>{label}</NavLink>
           ))}
+          {loaded && user && owner && <>
+            <a className="studio-owner-tab studio-owner-tab--ops" href="https://ops.crossworldcreative.com/sso/start">Ops</a>
+            <a className="studio-owner-tab studio-owner-tab--career" href="https://career.crossworldcreative.com/sso/start">Career</a>
+          </>}
         </nav>
         <div className="studio-nav__utilities">
           {loaded && (user ? (

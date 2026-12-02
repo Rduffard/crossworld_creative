@@ -21,8 +21,23 @@ function Login() {
 
   const emailInputRef = useRef(null);
 
-  const { login, signup, isAuthenticated } = useAuth();
+  const { login, signup, isAuthenticated, loaded, owner } = useAuth();
   const navigate = useNavigate();
+  const app = new URLSearchParams(window.location.search).get("continue");
+  const destination = new Map([
+    ["ops", "https://ops.crossworldcreative.com/sso/start"],
+    ["career", "https://career.crossworldcreative.com/sso/start"],
+    ["squash", "https://squash.crossworldcreative.com/dashboard"],
+  ]).get(app);
+  useEffect(() => {
+    if (!loaded || !destination) return;
+    if (isAuthenticated && (owner || app === "squash")) {
+      window.location.replace(destination);
+    } else if (!isAuthenticated) {
+      setPhase("open");
+      setShellActive(true);
+    }
+  }, [app, destination, isAuthenticated, loaded, owner]);
 
   const isLandingMounted =
     phase === "landing" || phase === "opening" || phase === "closing";
@@ -96,7 +111,7 @@ function Login() {
 
     try {
       await login({ email, password });
-      beginExitTo("/dashboard");
+      if (!destination) beginExitTo("/dashboard");
     } catch (error) {
       setAuthError(error.message || "Invalid email or password.");
     }
@@ -186,7 +201,8 @@ function Login() {
             <LoginForm
               emailInputRef={emailInputRef}
               isAuthenticated={isAuthenticated}
-              error={authError}
+              error={authError || (destination && isAuthenticated && !owner && app !== "squash"
+                ? "This application is available to the Crossworld owner." : "")}
               onClose={closeShell}
               onSubmit={handleLoginSubmit}
               onGuest={handleGuest}

@@ -22,12 +22,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const boot = async () => {
       const stored = readStoredAuth();
-      if (!stored?.token) {
-        setLoaded(true);
-        return;
-      }
-
       try {
+        const session = await api.session().catch(() => null);
+        if (session) {
+          setAuth({ ...session, shared: true });
+          return;
+        }
+        if (!stored?.token || stored.shared) {
+          setAuth(null);
+          return;
+        }
         const me = await api.getMe();
         setAuth({ token: stored.token, user: me });
       } catch {
@@ -48,13 +52,13 @@ export function AuthProvider({ children }) {
   }, [auth, loaded]);
 
   const login = useCallback(async ({ email, password }) => {
-    const { token } = await api.signin({ email, password });
+    const { token, user, owner } = await api.signin({ email, password });
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ token }));
 
-    const me = await api.getMe();
+    const me = user ?? await api.getMe();
 
-    setAuth({ token, user: me });
+    setAuth({ token, user: me, owner: owner === true, shared: Boolean(user) });
 
     return me;
   }, []);
@@ -64,9 +68,10 @@ export function AuthProvider({ children }) {
     return login({ email, password });
   }, [login]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     setAuth(null);
     localStorage.removeItem(STORAGE_KEY);
+    await api.logout().catch(() => {});
   }, []);
 
   const updateUser = useCallback((nextUser) => {
@@ -85,6 +90,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => {
     return {
       user: auth?.user ?? null,
+      owner: auth?.owner === true,
       token: auth?.token ?? null,
       isAuthenticated: Boolean(auth?.token),
       loaded,

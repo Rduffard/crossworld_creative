@@ -16,7 +16,7 @@ function getToken() {
 
 async function request(
   path,
-  { method = "GET", body, auth = false, headers: extraHeaders, signal, cache } = {},
+  { method = "GET", body, auth = false, headers: extraHeaders, signal, cache, retry = true } = {},
 ) {
   const headers = {
     ...(extraHeaders || {}),
@@ -36,6 +36,7 @@ async function request(
     headers,
     signal,
     cache,
+    credentials: "include",
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
@@ -49,6 +50,14 @@ async function request(
   }
 
   if (!res.ok) {
+    if (res.status === 401 && auth && retry) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const next = await request("/auth/session").catch(() => null);
+      if (next && localStorage.getItem(STORAGE_KEY) === saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...next, shared: true }));
+        return request(path, { method, body, auth, headers: extraHeaders, signal, cache, retry: false });
+      }
+    }
     const message =
       (data && data.message) ||
       (data && data.error) ||
@@ -65,6 +74,8 @@ async function request(
 export { request as requestJson };
 
 export const api = {
+  session: () => request("/auth/session"),
+  logout: () => request("/auth/session/logout", { method: "POST" }),
   signup: ({ name, avatar, email, password }) =>
     request("/auth/signup", {
       method: "POST",
@@ -72,10 +83,11 @@ export const api = {
       auth: false,
     }),
 
-  signin: ({ email, password }) =>
+  signin: ({ email, password, checkOnly }) =>
     request("/auth/signin", {
       method: "POST",
       body: { email, password },
+      headers: checkOnly ? { "X-Crossworld-Verify": "1" } : undefined,
       auth: false,
     }),
 
