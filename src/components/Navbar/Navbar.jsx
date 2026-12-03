@@ -51,7 +51,6 @@ function Navbar() {
           ))}
           {loaded && user && owner && <>
             <a className="studio-owner-tab studio-owner-tab--ops" href="https://ops.crossworldcreative.com/sso/start">Ops</a>
-            <a className="studio-owner-tab studio-owner-tab--career" href="https://career.crossworldcreative.com/sso/start">Career</a>
           </>}
         </nav>
         <div className="studio-nav__utilities">

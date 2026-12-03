@@ -26,7 +26,6 @@ function Login() {
   const app = new URLSearchParams(window.location.search).get("continue");
   const destination = new Map([
     ["ops", "https://ops.crossworldcreative.com/sso/start"],
-    ["career", "https://career.crossworldcreative.com/sso/start"],
     ["squash", "https://squash.crossworldcreative.com/dashboard"],
   ]).get(app);
   useEffect(() => {
