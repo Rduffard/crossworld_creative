@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Modal from "../../common/Modal/Modal.jsx";
+import Modal from "../../Modal/Modal.jsx";
 import { useAuth } from "../../../hooks/useAuth.js";
 
 export default function AuthModal({
@@ -86,6 +86,7 @@ export default function AuthModal({
           <>
             <input
               name="name"
+              aria-label="Name"
               placeholder="Name"
               value={form.name}
               onChange={handleChange}
@@ -93,6 +94,7 @@ export default function AuthModal({
             />
             <input
               name="avatar"
+              aria-label="Avatar URL"
               placeholder="Avatar URL"
               value={form.avatar}
               onChange={handleChange}
@@ -104,6 +106,8 @@ export default function AuthModal({
 
         <input
           name="email"
+          aria-label="Email"
+          type="email"
           placeholder="Email"
           value={form.email}
           onChange={handleChange}
@@ -113,6 +117,7 @@ export default function AuthModal({
 
         <input
           name="password"
+          aria-label="Password"
           placeholder="Password"
           type="password"
           value={form.password}
@@ -122,7 +127,7 @@ export default function AuthModal({
         />
 
         {error ? (
-          <p style={{ margin: 0, color: "rgba(255,80,80,0.95)" }}>{error}</p>
+          <p role="alert" style={{ margin: 0, color: "rgba(255,80,80,0.95)" }}>{error}</p>
         ) : null}
 
         <button type="submit" disabled={isSubmitting}>

@@ -1,0 +1,17 @@
+.studio-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.studio-atmosphere canvas {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-atmosphere canvas {
+    display: none;
+  }
+}

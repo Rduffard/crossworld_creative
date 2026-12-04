@@ -1,4 +1,5 @@
 import logo from "../../../../assets/logo-noBG.png";
+import PreviewTransitionLink from "../../../../studio-preview/PreviewTransitionLink.jsx";
 import "./Landing.css";
 
 function Landing({ phase, onEnter, onTransitionEnd }) {
@@ -19,14 +20,21 @@ function Landing({ phase, onEnter, onTransitionEnd }) {
           <p className="login__tagline">Reality is just the first draft.</p>
         </div>
 
-        <button
-          type="button"
-          className="login__enter-button"
-          onClick={onEnter}
-          disabled={phase !== "landing"}
-        >
-          Enter
-        </button>
+        <div className="login__landing-actions">
+          <button
+            type="button"
+            className="login__enter-button"
+            onClick={onEnter}
+            disabled={phase !== "landing"}
+          >
+            Enter
+          </button>
+          {phase === "landing" && (
+            <PreviewTransitionLink className="login__preview-link" to="/studio-preview">
+              Explore the Studio — Preview
+            </PreviewTransitionLink>
+          )}
+        </div>
       </div>
     </section>
   );

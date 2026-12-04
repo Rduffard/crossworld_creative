@@ -13,6 +13,7 @@ import Community from "../Pages/Community/Community";
 import CommunitySpace from "../Pages/Community/CommunitySpace";
 import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
+import StudioPreview from "../studio-preview/StudioPreview.jsx";
 
 import "./App.css";
 
@@ -22,6 +23,7 @@ function App() {
       <Routes>
         {/* Public landing / login */}
         <Route path="/" element={<Login />} />
+        <Route path="/studio-preview/:section?" element={<StudioPreview />} />
 
         {/* Dashboard section (public) */}
         <Route path="/dashboard" element={<DashboardShell />}>

@@ -17,12 +17,28 @@ export default function Modal({
 
     const onKeyDown = (e) => {
       if (closeOnEsc && e.key === "Escape") onClose?.();
+      if (e.key !== "Tab") return;
+
+      const panel = panelRef.current;
+      const controls = panel?.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]'
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
 
     document.addEventListener("keydown", onKeyDown);
 
     // focus the modal panel for basic keyboard safety
-    window.setTimeout(() => panelRef.current?.focus(), 0);
+    const focusTimer = window.setTimeout(() => panelRef.current?.focus(), 0);
 
     // prevent background scroll
     const prevOverflow = document.body.style.overflow;
@@ -30,6 +46,7 @@ export default function Modal({
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
     };
   }, [isOpen, closeOnEsc, onClose]);
