@@ -117,16 +117,6 @@ export default function StudioEngineering() {
       <section className="cw-eng-other" aria-labelledby="cw-eng-other-title">
         <h2 id="cw-eng-other-title">More engineering work</h2>
         <article>
-          <div><p className="cw-eng-label">Working demo</p><h3>What to Wear</h3></div>
-          <div><p>A weather-driven wardrobe app. I connected the React interface to an Express and MongoDB backend, integrated OpenWeather, and added authenticated wardrobe changes and profile editing.</p>
-            <div className="cw-eng-links">
-              <a href="https://wtwr.crossworldcreative.com">Open WTWR</a>
-              <a href="https://github.com/rduffard/se_project_react">Frontend source</a>
-              <a href="https://github.com/rduffard/se_project_express">API source</a>
-            </div>
-          </div>
-        </article>
-        <article>
           <div><p className="cw-eng-label">Live companion</p><h3>Sanguine Archipelago</h3></div>
           <div><p>A tabletop companion with character sheets and campaign organization. Backend tests exercise character progression, inventory and campaign membership.</p>
             <div className="cw-eng-links"><a href="https://archipelago.crossworldcreative.com">Open Archipelago</a></div>
@@ -136,6 +126,20 @@ export default function StudioEngineering() {
           <div><p className="cw-eng-label">In development</p><h3>Loom</h3></div>
           <div><p>A virtual tabletop for shared roleplaying sessions. Development includes a character data contract between the tabletop and the Crossworld backend.</p>
             <div className="cw-eng-links"><Link to="/dashboard/projects/loom">Loom project notes</Link></div>
+          </div>
+        </article>
+        <article>
+          <div><p className="cw-eng-label">Coming Soon</p><h3>Crossworld Career</h3></div>
+          <div><p>A career management platform focused on job discovery, intelligent opportunity matching and application tracking.</p></div>
+        </article>
+        <article>
+          <div><p className="cw-eng-label">Working demo</p><h3>What to Wear</h3></div>
+          <div><p>A weather-driven wardrobe app. I connected the React interface to an Express and MongoDB backend, integrated OpenWeather, and added authenticated wardrobe changes and profile editing.</p>
+            <div className="cw-eng-links">
+              <a href="https://wtwr.crossworldcreative.com">Open WTWR</a>
+              <a href="https://github.com/rduffard/se_project_react">Frontend source</a>
+              <a href="https://github.com/rduffard/se_project_express">API source</a>
+            </div>
           </div>
         </article>
       </section>
