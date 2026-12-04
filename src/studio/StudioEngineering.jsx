@@ -1,6 +1,6 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import LintyDesk from "./LintyDesk.jsx";
+import LintyEdge from "./LintyEdge.jsx";
 import { contact } from "./studioUpdates.js";
 import "./studio-engineering.css";
 
@@ -17,12 +17,13 @@ const releaseStages = [
   ["Release", "GitHub Actions packages the verified backend for a cloud VM. The release scripts check the new runtime and can restore the previous version if activation fails."],
 ];
 
-function Workbench() {
+function Workbench({ paused }) {
   const [stage, setStage] = useState(0);
   const next = (stage + 1) % defectStages.length;
 
   return (
     <figure className="cw-eng-bench" aria-labelledby="cw-eng-bench-label">
+      <LintyEdge paused={paused} />
       <figcaption id="cw-eng-bench-label" className="cw-eng-label">Squash workflow demo</figcaption>
       <div className="cw-eng-board">
         <ol aria-label="Defect stages">
@@ -68,7 +69,7 @@ function ReleaseDiagram() {
 }
 
 export default function StudioEngineering() {
-  const { paused, setPaused } = useOutletContext();
+  const { paused } = useOutletContext();
 
   return (
     <article className="cw-eng cw-lab-wrap" aria-labelledby="cw-eng-title">
@@ -82,7 +83,7 @@ export default function StudioEngineering() {
             <a href="#engineering-profile">Résumé &amp; contact</a>
           </nav>
         </div>
-        <Workbench />
+        <Workbench paused={paused} />
       </section>
 
       <section id="engineering-projects" className="cw-eng-feature" aria-labelledby="cw-eng-squash">
@@ -151,10 +152,6 @@ export default function StudioEngineering() {
             <a href="https://github.com/rduffard">GitHub</a>
             <Link to="/dashboard/projects">Project portfolio</Link>
           </div>
-        </div>
-        <div className="cw-eng-linty">
-          <LintyDesk paused={paused} />
-          <button type="button" onClick={() => setPaused(!paused)}>{paused ? "Play animations" : "Pause animations"}</button>
         </div>
       </section>
     </article>
