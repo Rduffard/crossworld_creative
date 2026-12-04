@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import DashboardShell from "../components/DashboadShell/DashboardShell.jsx";
@@ -17,19 +18,27 @@ import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
 import StudioPreview from "../studio-preview/StudioPreview.jsx";
 import StudioLab from "../studio-lab/StudioLab.jsx";
+import { useAuth } from "../hooks/useAuth.js";
+import logo from "../assets/logo-noBG.png";
 
 import "./App.css";
 
 function Entrance() {
   const { search } = useLocation();
+  const { loaded, isAuthenticated } = useAuth();
   const app = new URLSearchParams(search).get("continue");
-  return getContinueDestination(app) ? <Login key={app} /> : <StudioEntrance />;
+  if (getContinueDestination(app)) return <Login key={app} />;
+
+  preload(logo, { as: "image", fetchPriority: "high" });
+
+  if (!loaded) return <div className="login__page" aria-busy="true" />;
+  if (isAuthenticated) return <Navigate to="/studio" replace />;
+  return <StudioEntrance />;
 }
 
 function ProductionStudio() {
-  const { state } = useLocation();
   return (
-    <div className={state?.fallbackHandoff ? "cw-studio-handoff-arrival" : undefined}>
+    <div data-studio-production>
       <StudioLab production />
     </div>
   );

@@ -106,7 +106,7 @@ function Login({ initiallyOpen = false }) {
 
     try {
       await login({ email, password });
-      if (!destination) beginExitTo("/dashboard");
+      if (!destination) navigate("/studio", { replace: true });
     } catch (error) {
       setAuthError(error.message || "Invalid email or password.");
     }
@@ -117,7 +117,7 @@ function Login({ initiallyOpen = false }) {
 
     try {
       await signup({ name, email, password, avatar });
-      beginExitTo("/dashboard");
+      if (!destination) navigate("/studio", { replace: true });
     } catch (error) {
       setAuthError(error.message || "Could not create account.");
     }

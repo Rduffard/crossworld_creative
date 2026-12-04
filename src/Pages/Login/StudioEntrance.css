@@ -8,44 +8,68 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cw-studio-entrance.cw-studio-entrance--leaving .login__landing {
-    animation: studio-entrance-dismiss 170ms ease-in both;
+  .cw-studio-entrance--leaving .login__tagline {
+    transform: var(--cw-caption-transform, none);
+    filter: var(--cw-caption-filter, none);
+    animation: studio-entrance-dismiss 220ms ease both;
+  }
+
+  .cw-studio-entrance--leaving .login__landing-actions {
+    animation: studio-entrance-dismiss 240ms ease 20ms both;
+  }
+
+  .cw-studio-handoff-curtain.login__page {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
     pointer-events: none;
+    animation: studio-handoff-curtain-out 620ms cubic-bezier(.32, .14, .42, 1) both;
   }
 
-  .cw-studio-handoff-arrival {
-    animation: studio-handoff-fallback-in 240ms ease-out both;
+  .cw-studio-handoff-logo {
+    display: block;
+    position: absolute;
+    animation: studio-handoff-logo-out 515ms ease-in-out both;
   }
 
-  html.cw-studio-handoff::view-transition-group(root) {
-    animation-duration: 280ms;
+  html.cw-studio-handoff [data-studio-production] .cw-lab-header {
+    animation: studio-handoff-reveal 495ms cubic-bezier(.18, .67, .24, 1) 35ms both;
   }
 
-  html.cw-studio-handoff::view-transition-old(root) {
-    animation: studio-handoff-out 280ms ease-in-out both;
+  html.cw-studio-handoff [data-studio-production] .cw-lab-hero-copy {
+    animation: studio-handoff-reveal 520ms cubic-bezier(.18, .67, .24, 1) 70ms both;
   }
 
-  html.cw-studio-handoff::view-transition-new(root) {
-    animation: studio-handoff-in 280ms ease-out both;
+  html.cw-studio-handoff [data-studio-production] .cw-lab-hero > :is(.cw-lab-press, .cw-lab-motion) {
+    animation: studio-handoff-reveal 520ms cubic-bezier(.18, .67, .24, 1) 100ms both;
   }
 
   @keyframes studio-entrance-dismiss {
-    to { opacity: .4; transform: translateY(-5px); }
+    from { opacity: var(--cw-caption-opacity, 1); }
+    to { opacity: 0; }
   }
 
-  @keyframes studio-handoff-out {
-    to { opacity: 0; transform: translateY(-5px); }
+  @keyframes studio-handoff-curtain-out {
+    0%, 10% { opacity: 1; }
+    100% { opacity: 0; }
   }
 
-  @keyframes studio-handoff-in {
-    from { opacity: 0; transform: translateY(5px); }
+  @keyframes studio-handoff-logo-out {
+    0%, 12% { opacity: 1; scale: 1; }
+    100% { opacity: 0; scale: .975; }
   }
 
-  @keyframes studio-handoff-fallback-in {
-    from { opacity: .55; transform: translateY(5px); }
+  @keyframes studio-handoff-reveal {
+    from { opacity: .35; translate: 0 7px; }
+    to { opacity: 1; translate: 0 0; }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cw-studio-entrance .login__landing { animation: none; }
+  .cw-studio-handoff-curtain { display: none; }
 }

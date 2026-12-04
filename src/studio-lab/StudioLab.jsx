@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import AuthModal from "../components/Auth/AuthModal/AuthModal.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import logo from "../assets/logo-noBG.png";
@@ -194,6 +194,7 @@ export default function StudioLab({ production = false }) {
   const [paused, setPaused] = useMotionPreference();
   const location = useLocation();
   const navigate = useNavigate();
+  const cameFromEntrance = useNavigationType() === "PUSH" && location.state?.enteredFromEntrance;
   const authRequired = production && Boolean(location.state?.authRequired);
   const [authOpen, setAuthOpen] = useState(authRequired);
   const signIn = useRef(null);
@@ -229,15 +230,17 @@ export default function StudioLab({ production = false }) {
   }, [production]);
 
   useEffect(() => {
-    if (production && location.state?.enteredFromEntrance) title.current?.focus({ preventScroll: true });
-  }, [production, location.state?.enteredFromEntrance]);
+    if (production && cameFromEntrance) title.current?.focus({ preventScroll: true });
+  }, [production, cameFromEntrance]);
 
   return (
     <div className="cw-lab" data-paused={paused}>
       <div inert={authOpen || undefined}>
         <a className="cw-lab-skip" href="#cw-lab-main">Skip to content</a>
         <header className="cw-lab-header cw-lab-wrap">
-          <a className="cw-lab-brand" href="#studio"><img src={logo} alt="Crossworld Creative" /></a>
+          <a className="cw-lab-brand" href="#studio">
+            <img src={logo} width="1024" height="1024" alt="Crossworld Creative" />
+          </a>
           <nav aria-label="Studio disciplines" className="cw-lab-nav">
             {destinations.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}
           </nav>
