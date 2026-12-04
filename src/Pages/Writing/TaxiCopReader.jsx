@@ -1,14 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import TaxiCopArt from "./TaxiCopArt.jsx";
 import {
-  composeEdition,
+  composeChapters,
   editionPositionId,
   leafStart,
   readEditionSetting,
   textFragments,
   writeEditionSetting,
 } from "./taxiCopEdition.js";
+import { initialPagination, measurePagination, textGeometry } from "./taxiCopPagination.js";
 import "./taxi-cop-reader.css";
 
 const spreadMedia = "(min-width: 70rem)";
@@ -20,8 +21,17 @@ function positionId(position) {
   return editionPositionId(position.chapter, position.block);
 }
 
-function ManuscriptBlock({ chapter, block }) {
-  const anchor = { "data-taxi-position": editionPositionId(chapter, block.index), tabIndex: -1 };
+function viewportKey() {
+  return [window.innerWidth, window.innerHeight, window.devicePixelRatio].join(":");
+}
+
+function ManuscriptBlock({ chapter, block, measuring = false }) {
+  const start = block.start ?? 0;
+  const anchor = measuring ? {} : {
+    "data-taxi-position": editionPositionId(chapter, block.index),
+    "data-taxi-start": start,
+    tabIndex: -1,
+  };
   if (block.sceneBreak) {
     return (
       <p {...anchor} className="taxi-scene-break">
@@ -29,23 +39,52 @@ function ManuscriptBlock({ chapter, block }) {
       </p>
     );
   }
+  let cursor = 0;
+  const content = [];
+  for (const [index, part] of textFragments(block.text).entries()) {
+    const markupLength = index % 2 === 0 ? 0 : part.startsWith("**") ? 2 : 1;
+    const text = markupLength ? part.slice(markupLength, -markupLength) : part;
+    const from = Math.max(start, cursor) - cursor;
+    const to = Math.min(block.end ?? Infinity, cursor + text.length) - cursor;
+    cursor += text.length;
+    if (to <= from) continue;
+    const visible = text.slice(from, to);
+    if (markupLength === 2) content.push(<strong key={index}>{visible}</strong>);
+    else if (markupLength === 1) content.push(<em key={index}>{visible}</em>);
+    else content.push(visible);
+  }
+  return <p {...anchor} className={block.widerGap && start === 0 ? "taxi-wider-gap" : undefined}>{content}</p>;
+}
+
+function ChapterOpening({ chapter, measuring = false }) {
   return (
-    <p {...anchor} className={block.widerGap ? "taxi-wider-gap" : undefined}>
-      {textFragments(block.text).map((part, index) => {
-        if (index % 2 === 0) return part;
-        if (part.startsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
-        return <em key={index}>{part.slice(1, -1)}</em>;
-      })}
-    </p>
+    <header className="taxi-chapter-opening">
+      <h2 data-taxi-position={measuring ? undefined : editionPositionId(chapter.number, -1)} tabIndex={measuring ? undefined : -1}>{chapter.displayHeading}</h2>
+      <TaxiCopArt variant="chapter" chapter={chapter.number} />
+    </header>
   );
 }
 
-function ChapterOpening({ chapter }) {
+function PaginationProbe({ chapters, measure, wide }) {
   return (
-    <header className="taxi-chapter-opening">
-      <h2 data-taxi-position={editionPositionId(chapter.number, -1)} tabIndex={-1}>{chapter.displayHeading}</h2>
-      <TaxiCopArt variant="chapter" chapter={chapter.number} />
-    </header>
+    <div className="taxi-reader-limit taxi-pagination-probe" aria-hidden="true" inert>
+      <div className="taxi-spread" data-wide={wide}>
+        {wide && <div className="taxi-endpaper" />}
+        <div className="taxi-leaf">
+          <div className="taxi-pagination-measure" ref={measure}>
+            {chapters.map((chapter) => (
+              <div key={chapter.number}>
+                <ChapterOpening chapter={chapter} measuring />
+                <div className="taxi-manuscript">
+                  {chapter.blocks.map((block) => <ManuscriptBlock key={block.index} chapter={chapter.number} block={block} measuring />)}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="taxi-folio">1</p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -80,15 +119,45 @@ function ContinuousBook({ chapters }) {
   );
 }
 
-function ReaderPanel({ dialog, panel, edition, readMark, bookmarks, onChoose, onRemove, settingsControls }) {
-  const title = { contents: "Contents", bookmarks: "Bookmarks", settings: "Reading settings" }[panel];
+function PageJump({ page, pageCount, onGo }) {
   return (
-    <dialog ref={dialog} className="taxi-reader-panel" aria-labelledby="taxi-reader-panel-title">
+    <form
+      className="taxi-page-jump"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onGo(Number(new FormData(event.currentTarget).get("page")));
+      }}
+    >
+      <label htmlFor="taxi-page-number">Page number</label>
+      <div className="taxi-page-jump-field">
+        <input id="taxi-page-number" name="page" type="number" inputMode="numeric" min={1} max={pageCount} step={1} defaultValue={page} aria-describedby="taxi-page-range" required />
+        <button type="submit" className="taxi-primary">Go</button>
+      </div>
+      <p id="taxi-page-range">Pages 1–{pageCount}</p>
+    </form>
+  );
+}
+
+function ReaderPanel({ dialog, panel, edition, readMark, currentFolio, bookmarks, onClose, onChoose, onRemove, settingsControls }) {
+  const title = { contents: "Contents", bookmarks: "Bookmarks", settings: "Reading settings", page: "Go to page" }[panel];
+  return (
+    <dialog ref={dialog} className="taxi-reader-panel" aria-labelledby="taxi-reader-panel-title" onClose={onClose}>
       <div className="taxi-reader-panel-header">
         <h2 id="taxi-reader-panel-title">{title}</h2>
         <form method="dialog"><button type="submit">Close</button></form>
       </div>
-      {panel === "settings" ? <div className="taxi-reader-settings">{settingsControls}</div> : panel === "contents" ? (
+      {panel === "settings" && <div className="taxi-reader-settings">{settingsControls}</div>}
+      {panel === "page" && (
+        <PageJump
+          page={currentFolio + 1}
+          pageCount={edition.leaves.length}
+          onGo={(number) => {
+            const leaf = edition.leaves[number - 1];
+            if (leaf) onChoose(leafStart(leaf));
+          }}
+        />
+      )}
+      {panel === "contents" && (
         <ol className="taxi-contents">
           {edition.chapters.map((chapter) => (
             <li key={chapter.number}>
@@ -99,16 +168,18 @@ function ReaderPanel({ dialog, panel, edition, readMark, bookmarks, onChoose, on
               >
                 <span aria-hidden="true">{String(chapter.number).padStart(2, "0")}</span>
                 <span><span className="cw-lab-sr">Chapter {chapter.number}. </span>{chapter.title}</span>
+                <small className="taxi-contents-page">Page {chapter.firstLeaf + 1}</small>
               </button>
             </li>
           ))}
         </ol>
-      ) : (
+      )}
+      {panel === "bookmarks" && (
         <div className="taxi-bookmarks">
           {bookmarks.length === 0 ? <p>Bookmark a passage while reading to find it here.</p> : (
             <ul>
               {bookmarks.map((bookmark) => {
-                const page = edition.locations.get(positionId(bookmark));
+                const page = edition.pageFor(bookmark);
                 const chapter = edition.chapters[bookmark.chapter - 1];
                 return (
                   <li key={positionId(bookmark)}>
@@ -168,9 +239,12 @@ function BookCover({ title, chapterCount, savedPosition, onOpen, onContents, clo
 }
 
 function ReaderEdition({ source }) {
-  const edition = useMemo(() => composeEdition(source), [source]);
-  const { chapters, leaves, locations } = edition;
-  const validPosition = (position) => Boolean(position && locations.has(positionId(position)));
+  const manuscript = useMemo(() => composeChapters(source), [source]);
+  const fallback = useMemo(() => initialPagination(manuscript), [manuscript]);
+  const [pagination, setPagination] = useState(null);
+  const edition = pagination ?? fallback;
+  const { chapters, leaves, pageFor } = edition;
+  const validPosition = (position) => Boolean(position && pageFor(position) !== undefined);
   const [saved] = useState(() => {
     const position = readEditionSetting("position", null);
     return validPosition(position) ? position : null;
@@ -187,26 +261,31 @@ function ReaderEdition({ source }) {
     };
   });
   const [wide, setWide] = useState(() => window.matchMedia(spreadMedia).matches);
-  const [view, setView] = useState({ open: false, folio: 0, motion: "", target: null, focus: false });
+  const [view, setView] = useState({ open: false, motion: "", target: null, focus: false });
   const [readMark, setReadMark] = useState(saved ?? firstPosition);
   const [resumePosition, setResumePosition] = useState(saved);
   const [panel, setPanel] = useState("contents");
   const [announcement, setAnnouncement] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const frame = useRef(null);
+  const measure = useRef(null);
+  const lastMeasurement = useRef(null);
+  const restoredScroll = useRef(null);
   const paper = useRef(null);
   const toolbar = useRef(null);
   const dialog = useRef(null);
   const latest = useRef(saved);
   const touch = useRef(null);
   const closingBook = useRef(false);
+  const fullscreenTransition = useRef(false);
 
-  const activeLeaf = leaves[view.folio];
+  const folio = pageFor(view.target ?? firstPosition) ?? 0;
+  const activeLeaf = leaves[folio];
   const chapter = chapters[activeLeaf.chapter - 1];
-  const spreadStart = wide ? view.folio - (view.folio - chapter.firstLeaf) % 2 : view.folio;
+  const spreadStart = wide ? folio - (folio - chapter.firstLeaf) % 2 : folio;
   const spreadEnd = Math.min(chapter.lastLeaf, spreadStart + Number(wide));
   const currentChapter = chapters[readMark.chapter - 1];
-  const currentFolio = locations.get(positionId(readMark));
+  const currentFolio = pageFor(readMark) ?? 0;
   const previous = settings.continuous ? chapters[currentChapter.number - 2]?.firstLeaf : spreadStart - 1;
   const next = settings.continuous ? chapters[currentChapter.number]?.firstLeaf : spreadEnd + 1;
   const beforeLabel = settings.continuous ? "Previous chapter" : "Previous page";
@@ -218,20 +297,34 @@ function ReaderEdition({ source }) {
       + (toolbar.current?.offsetHeight ?? 0) + 20;
   }
 
+  function readingScrollTop() {
+    return frame.current === document.fullscreenElement ? frame.current.scrollTop : window.scrollY;
+  }
+
+  const layoutIsCurrent = useCallback(() => {
+    return !fullscreenTransition.current &&
+      fullscreen === (document.fullscreenElement === frame.current) &&
+      lastMeasurement.current?.edition === edition && lastMeasurement.current.viewport === viewportKey();
+  }, [edition, fullscreen]);
+
   function storePosition(position) {
     latest.current = position;
     writeEditionSetting("position", position);
-    setReadMark((current) => positionId(current) === positionId(position) ? current : position);
+    setReadMark((current) => positionId(current) === positionId(position) &&
+      pageFor(current) === pageFor(position) ? current : position);
   }
 
   function capturePosition() {
-    if (!view.open) return latest.current ?? firstPosition;
+    if (!view.open || !layoutIsCurrent()) return latest.current ?? firstPosition;
+    const selection = window.getSelection();
+    if (selection?.type !== "Range" && readingScrollTop() === restoredScroll.current) {
+      return latest.current ?? firstPosition;
+    }
     const readingSurface = settings.continuous
       ? paper.current
-      : paper.current?.querySelector('[data-taxi-leaf="' + view.folio + '"]');
+      : paper.current?.querySelector('[data-taxi-leaf="' + folio + '"]');
     if (!readingSurface) return latest.current ?? firstPosition;
 
-    const selection = window.getSelection();
     const selected = selection?.anchorNode?.parentElement?.closest("[data-taxi-position]");
     const nodes = readingSurface.querySelectorAll("[data-taxi-position]");
     if (nodes.length === 0) return latest.current ?? firstPosition;
@@ -245,15 +338,38 @@ function ReaderEdition({ source }) {
     }
     const node = selection?.type === "Range" && paper.current.contains(selected) ? selected : nodes[low];
     const [chapterNumber, block] = node.dataset.taxiPosition.split(":").map(Number);
-    return { chapter: chapterNumber, block, offset: Math.round(node.getBoundingClientRect().top - line) };
+    if (block < 0 || node.classList.contains("taxi-scene-break")) {
+      return { chapter: chapterNumber, block, character: 0, offset: Math.round(node.getBoundingClientRect().top - line) };
+    }
+    const geometry = textGeometry(node);
+    const lineTop = geometry.topAt(geometry.firstAtOrBelow(line + 1) - 1);
+    const start = Number(node.dataset.taxiStart ?? 0);
+    const prior = latest.current;
+    const priorCharacter = (prior?.character ?? -1) - start;
+    let character = geometry.firstAtOrBelow(lineTop - 3);
+    if (prior?.chapter === chapterNumber && prior.block === block && priorCharacter >= 0 &&
+        priorCharacter < geometry.length && Math.abs(geometry.topAt(priorCharacter) - lineTop) <= 3) {
+      character = priorCharacter;
+    }
+    if (selected === node && selection?.type === "Range") {
+      const beforeSelection = document.createRange();
+      beforeSelection.setStart(node, 0);
+      beforeSelection.setEnd(selection.anchorNode, selection.anchorOffset);
+      character = beforeSelection.toString().length;
+    }
+    return {
+      chapter: chapterNumber,
+      block,
+      character: start + Math.min(character, geometry.length - 1),
+      offset: Math.round(geometry.topAt(character) - line),
+    };
   }
 
   function goTo(position, motion, focus = true) {
-    const folio = locations.get(positionId(position));
-    if (folio === undefined) return;
+    if (pageFor(position) === undefined) return;
     closingBook.current = false;
     storePosition(position);
-    setView({ open: true, folio, motion, target: position, focus });
+    setView({ open: true, motion, target: position, focus });
   }
 
   function follow(folio, direction) {
@@ -282,6 +398,14 @@ function ReaderEdition({ source }) {
     if (view.open) storePosition(capturePosition());
     setPanel(type);
     dialog.current.showModal();
+    if (type === "page") {
+      requestAnimationFrame(() => {
+        const field = dialog.current?.querySelector("#taxi-page-number");
+        if (!dialog.current?.open || !field) return;
+        field.focus({ preventScroll: true });
+        field.select();
+      });
+    }
   }
 
   function chooseFromPanel(position) {
@@ -319,10 +443,12 @@ function ReaderEdition({ source }) {
 
   async function toggleFullscreen() {
     storePosition(capturePosition());
+    fullscreenTransition.current = true;
     try {
       if (document.fullscreenElement === frame.current) await document.exitFullscreen();
       else await frame.current.requestFullscreen();
     } catch {
+      fullscreenTransition.current = false;
       setAnnouncement("Fullscreen is unavailable in this browser window.");
     }
   }
@@ -345,6 +471,43 @@ function ReaderEdition({ source }) {
   }
 
   useLayoutEffect(() => {
+    const surface = measure.current;
+    let resizeTimer;
+    function updatePagination() {
+      const { width, height } = surface.getBoundingClientRect();
+      if (!width || !height) return;
+      const viewport = viewportKey();
+      const key = [width, height, settings.textSize, wide, document.fonts.status, viewport].join(":");
+      if (lastMeasurement.current?.key === key) return;
+      const nextEdition = measurePagination(manuscript, surface);
+      lastMeasurement.current = { key, viewport, edition: nextEdition };
+      const position = latest.current ?? firstPosition;
+      const focus = paper.current?.contains(document.activeElement) ?? false;
+      setPagination(nextEdition);
+      setReadMark(position);
+      setView((current) => current.open
+        ? { open: true, motion: "", target: position, focus }
+        : current);
+    }
+
+    updatePagination();
+    function queuePagination() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(updatePagination, 90);
+    }
+    const observer = new ResizeObserver(queuePagination);
+    observer.observe(surface);
+    window.addEventListener("resize", queuePagination);
+    document.fonts.addEventListener("loadingdone", updatePagination);
+    return () => {
+      clearTimeout(resizeTimer);
+      observer.disconnect();
+      window.removeEventListener("resize", queuePagination);
+      document.fonts.removeEventListener("loadingdone", updatePagination);
+    };
+  }, [manuscript, settings.textSize, wide]);
+
+  useLayoutEffect(() => {
     if (!view.open) {
       if (view.focus) {
         const title = frame.current.querySelector("#taxi-reader-title");
@@ -353,41 +516,43 @@ function ReaderEdition({ source }) {
       }
       return;
     }
-    if (!view.target) return;
-    const node = paper.current.querySelector('[data-taxi-position="' + positionId(view.target) + '"]');
+    if (!view.target || !layoutIsCurrent()) return;
+    const surface = settings.continuous ? paper.current : paper.current.querySelector('[data-taxi-leaf="' + folio + '"]');
+    const node = surface?.querySelector('[data-taxi-position="' + positionId(view.target) + '"]');
     if (!node) return;
     if (view.focus) node.focus({ preventScroll: true });
     const scroller = document.fullscreenElement === frame.current ? frame.current : window;
+    const top = view.target.block < 0 || view.target.character === undefined || node.classList.contains("taxi-scene-break")
+      ? node.getBoundingClientRect().top
+      : textGeometry(node).topAt(view.target.character - Number(node.dataset.taxiStart || 0));
     scroller.scrollBy({
-      top: node.getBoundingClientRect().top - readLine() - (view.target.offset || 0),
+      top: top - readLine() - (view.target.offset || 0),
       behavior: "instant",
     });
-  }, [view, wide, fullscreen]);
+    restoredScroll.current = readingScrollTop();
+  }, [view, wide, fullscreen, edition, folio, settings.continuous, layoutIsCurrent]);
 
   useEffect(() => {
     const media = window.matchMedia(spreadMedia);
     function onMediaChange(event) {
-      if (view.open && latest.current) {
-        const position = latest.current;
-        setView({ open: true, folio: locations.get(positionId(position)), motion: "", target: position, focus: false });
-      }
       setWide(event.matches);
     }
     media.addEventListener("change", onMediaChange);
     return () => media.removeEventListener("change", onMediaChange);
-  }, [locations, view.open]);
+  }, []);
 
   useEffect(() => {
     function onFullscreenChange() {
+      fullscreenTransition.current = false;
       setFullscreen(document.fullscreenElement === frame.current);
       if (closingBook.current) return;
       const position = latest.current ?? firstPosition;
-      setView({ open: true, folio: locations.get(positionId(position)), motion: "", target: position, focus: false });
+      setView({ open: true, motion: "", target: position, focus: false });
     }
     if (!view.open) return undefined;
     document.addEventListener("fullscreenchange", onFullscreenChange);
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, [locations, view.open]);
+  }, [view.open]);
 
   useEffect(() => {
     if (!view.open) return undefined;
@@ -399,6 +564,9 @@ function ReaderEdition({ source }) {
     };
     const queueSave = () => {
       clearTimeout(timer);
+      if (!layoutIsCurrent() || readingScrollTop() === restoredScroll.current) return;
+      restoredScroll.current = null;
+      latest.current = capturePosition();
       timer = setTimeout(saveReadingPosition, 110);
     };
     function handleKey(event) {
@@ -441,6 +609,7 @@ function ReaderEdition({ source }) {
 
   return (
     <section className="taxi-reader" aria-labelledby="taxi-reader-title" ref={frame} style={{ "--taxi-text-scale": settings.textSize / 100 }}>
+      <PaginationProbe chapters={manuscript} measure={measure} wide={wide} />
       {!view.open && (
         <div className="taxi-reader-limit">
           <Link className="taxi-reader-back" to="/writing">Writing</Link>
@@ -460,15 +629,15 @@ function ReaderEdition({ source }) {
             <div className="taxi-reader-toolbar-inner">
               <div className="taxi-reader-name">
                 <h1 id="taxi-reader-title" tabIndex={-1}>{source.title}</h1>
-                <p>{settings.continuous ? "Chapter " + currentChapter.number + " of " + chapters.length
-                  : "Page " + (spreadStart + 1) + (spreadEnd !== spreadStart ? "–" + (spreadEnd + 1) : "") + " of " + leaves.length}</p>
+                <button
+                  type="button"
+                  className="taxi-reader-position"
+                  aria-haspopup="dialog"
+                  onClick={() => showPanel("page")}
+                >
+                  Page {currentFolio + 1} of {leaves.length}<span className="cw-lab-sr">. Go to page</span>
+                </button>
               </div>
-              {settings.continuous && (
-                <nav className="taxi-continuous-navigation" aria-label="Navigate chapters">
-                  <button type="button" aria-label={beforeLabel} aria-keyshortcuts="ArrowLeft" disabled={!leaves[previous]} onClick={() => follow(previous, "backward")}>Previous</button>
-                  <button type="button" aria-label={afterLabel} aria-keyshortcuts="ArrowRight" disabled={!leaves[next]} onClick={() => follow(next, "forward")}>Next</button>
-                </nav>
-              )}
               <Link className="taxi-reader-back taxi-reader-exit" to="/writing" onClick={() => storePosition(capturePosition())}>Writing</Link>
               <div className="taxi-reader-controls" role="group" aria-label="Reading controls">
                 <button type="button" onClick={() => showPanel("contents")} aria-haspopup="dialog">Contents</button>
@@ -477,6 +646,20 @@ function ReaderEdition({ source }) {
                 <div className="taxi-desktop-settings">{settingsControls()}</div>
                 <button type="button" className="taxi-mobile-settings" onClick={() => showPanel("settings")} aria-haspopup="dialog">Settings</button>
               </div>
+              <nav className="taxi-chapter-navigation" aria-label="Navigate chapters">
+                <button
+                  type="button"
+                  disabled={currentChapter.number === 1}
+                  aria-keyshortcuts={settings.continuous ? "ArrowLeft" : undefined}
+                  onClick={() => follow(chapters[currentChapter.number - 2]?.firstLeaf, "backward")}
+                >Previous chapter</button>
+                <button
+                  type="button"
+                  disabled={currentChapter.number === chapters.length}
+                  aria-keyshortcuts={settings.continuous ? "ArrowRight" : undefined}
+                  onClick={() => follow(chapters[currentChapter.number]?.firstLeaf, "forward")}
+                >Next chapter</button>
+              </nav>
             </div>
           </div>
           <div className="taxi-reader-limit taxi-book-stage">
@@ -497,7 +680,7 @@ function ReaderEdition({ source }) {
                     {wide && spreadStart === spreadEnd && <span className="taxi-endpaper" aria-hidden="true" />}
                   </div>
                   {view.motion && (
-                    <div key={view.folio + view.motion} className="taxi-paper-motion" data-motion={view.motion} aria-hidden="true">
+                    <div key={folio + view.motion} className="taxi-paper-motion" data-motion={view.motion} aria-hidden="true">
                       {view.motion === "opening" && <JacketFace />}
                     </div>
                   )}
@@ -512,7 +695,18 @@ function ReaderEdition({ source }) {
           </div>
         </>
       )}
-      <ReaderPanel dialog={dialog} panel={panel} edition={edition} readMark={readMark} bookmarks={bookmarks} onChoose={chooseFromPanel} onRemove={removeBookmark} settingsControls={settingsControls()} />
+      <ReaderPanel
+        dialog={dialog}
+        panel={panel}
+        edition={edition}
+        readMark={readMark}
+        currentFolio={currentFolio}
+        bookmarks={bookmarks}
+        onClose={(event) => { if (!event.currentTarget.open) setPanel("contents"); }}
+        onChoose={chooseFromPanel}
+        onRemove={removeBookmark}
+        settingsControls={settingsControls()}
+      />
       <p className="cw-lab-sr" role="status">{announcement}</p>
     </section>
   );
