@@ -6,6 +6,7 @@ import logo from "../assets/logo-noBG.png";
 import { contact, updates } from "../studio-preview/previewContent.js";
 import LintyDesk from "./LintyDesk.jsx";
 import RecordArt from "./RecordArt.jsx";
+import SanguineChart from "./SanguineChart.jsx";
 import WorldsInMotion from "./WorldsInMotion.jsx";
 import pressPoster from "./art/draft-press.webp";
 import "./studio-lab.css";
@@ -125,7 +126,7 @@ function GameInk() {
   );
 }
 
-function Work({ paused }) {
+function Work({ paused, production }) {
   const [recordPaused, setRecordPaused] = useState(false);
   return (
     <section className="cw-lab-work cw-lab-wrap" id="work" aria-labelledby="cw-lab-work-title" tabIndex={-1}>
@@ -147,7 +148,7 @@ function Work({ paused }) {
           <LintyDesk paused={paused} />
         </article>
         <article className="cw-lab-games cw-lab-panel" id="games" tabIndex={-1} aria-labelledby="cw-lab-games-title">
-          <GameInk />
+          {production ? <SanguineChart paused={paused} /> : <GameInk />}
           <div className="cw-lab-panel-text">
             <p className="cw-lab-eyebrow">Games</p>
             <h3 id="cw-lab-games-title">Sanguine<br />Archipelago</h3>
@@ -261,7 +262,7 @@ export default function StudioLab({ production = false }) {
               {paused ? "Enable site animation" : "Pause site animation"}
             </button>
           </section>
-          <Work paused={paused} />
+          <Work paused={paused} production={production} />
           <div className="cw-lab-desk cw-lab-wrap">
             <section id="updates" className="cw-lab-updates" aria-labelledby="cw-lab-updates-title" tabIndex={-1}>
               <h2 id="cw-lab-updates-title">Development log</h2>

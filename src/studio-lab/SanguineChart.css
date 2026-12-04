@@ -1,0 +1,25 @@
+.cw-lab-chart {
+  position: absolute;
+  inset: 0 0 38%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cw-lab-chart-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  mask-image: linear-gradient(black 62%, transparent);
+}
+
+.cw-lab-chart-compass {
+  color: #475938;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  font: 600 11px var(--lab-mono);
+}
+
+@media (max-width: 730px) {
+  .cw-lab-chart { bottom: 35%; }
+}
