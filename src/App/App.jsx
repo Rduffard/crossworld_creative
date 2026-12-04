@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import DashboardShell from "../components/DashboadShell/DashboardShell.jsx";
@@ -17,6 +18,8 @@ import StudioPreview from "../studio-preview/StudioPreview.jsx";
 
 import "./App.css";
 
+const StudioLab = lazy(() => import("../studio-lab/StudioLab.jsx"));
+
 function App() {
   return (
     <div className="app">
@@ -24,6 +27,11 @@ function App() {
         {/* Public landing / login */}
         <Route path="/" element={<Login />} />
         <Route path="/studio-preview/:section?" element={<StudioPreview />} />
+        <Route path="/studio-lab" element={
+          <Suspense fallback={<main><p role="status">Loading Studio Lab…</p></main>}>
+            <StudioLab />
+          </Suspense>
+        } />
 
         {/* Dashboard section (public) */}
         <Route path="/dashboard" element={<DashboardShell />}>

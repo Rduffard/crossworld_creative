@@ -1,0 +1,146 @@
+.lab-record {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 32rem);
+  aspect-ratio: 1.21;
+  font: 800 clamp(.5rem, 1vw, .75rem)/1.05 system-ui, sans-serif;
+  color: #251b32;
+  user-select: none;
+  pointer-events: none;
+}
+
+.lab-record__sleeve {
+  position: absolute;
+  inset: 11% 26% 2% 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 6%;
+  overflow: hidden;
+  border-radius: .15rem;
+  background:
+    repeating-linear-gradient(158deg, transparent 0 5%, #2d244c 5.1% 6.35%, transparent 6.45% 9%),
+    linear-gradient(158deg, #a399e8 37%, #dcd5fd 71%, #eadff0 71.3%);
+  box-shadow: .35rem .45rem 0 #2b2040, .7rem 1rem 2rem #22162d64;
+  transform: rotate(-10deg);
+}
+
+.lab-record__sleeve span {
+  width: fit-content;
+  padding: .1em .3em;
+  background: #eadff0;
+  font-size: clamp(.7rem, 2.4vw, 1.6rem);
+  letter-spacing: -.075em;
+  text-transform: uppercase;
+}
+
+.lab-record__disc {
+  position: absolute;
+  inset: 4% auto auto 26%;
+  width: 70%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #70658a;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #15131b 0 1.05%, #22202a 1.25% 1.45%, #0e0d12 1.6% 2.1%);
+  box-shadow: .5rem .5rem 1.6rem #0d0918b0, inset 0 0 0 .2rem #12111a;
+}
+
+.lab-record__reflection {
+  position: absolute;
+  inset: 1%;
+  border-radius: inherit;
+  background: conic-gradient(from -48deg, transparent 2%, #9e8dd242 11%, transparent 22%, transparent 49%, #9e8dd22e 59%, transparent 70%);
+}
+
+.lab-record__print {
+  position: absolute;
+  inset: 33.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  border: 1px solid #e0cafa;
+  border-radius: 50%;
+  background: linear-gradient(32deg, #c6b3ed 33%, #382a4d 34% 41%, #c6b3ed 42% 58%, #edd7ac 59% 69%, #c6b3ed 70%);
+  text-transform: uppercase;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+
+.lab-record__print span {
+  border-radius: 1rem;
+  padding: .15em .25em;
+  background: #c6b3ed;
+}
+
+.lab-record__spindle {
+  z-index: 1;
+  width: 2.8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #19111d;
+  box-shadow: inset 0 0 0 1px #3b3040;
+}
+
+.lab-record__reflection,
+.lab-record__print {
+  animation: lab-record-spin 12s linear infinite;
+}
+
+.lab-record__arm {
+  position: absolute;
+  top: 4%;
+  left: 88%;
+  width: 7%;
+  height: 61%;
+  transform: rotate(24deg);
+  transform-origin: 50% 8%;
+  transition: transform .55s cubic-bezier(.2, .6, .3, 1);
+}
+
+.lab-record__arm-base {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  border: .2rem solid #b09cbc;
+  border-radius: 50%;
+  background: #473950;
+  box-shadow: 0 .15rem .25rem #1a111b;
+}
+
+.lab-record__arm-shaft {
+  position: absolute;
+  inset: 10% 38% 13%;
+  border-radius: .2rem;
+  background: linear-gradient(90deg, #a38ead, #eddfed 50%, #99829e);
+  box-shadow: .15rem .15rem .2rem #26192b80;
+}
+
+.lab-record__arm-head {
+  position: absolute;
+  inset: auto 15% 6%;
+  height: 15%;
+  border-radius: .2rem;
+  background: repeating-linear-gradient(#e3d1df 0 13%, #bca9c2 16% 20%);
+  box-shadow: .15rem .15rem .2rem #2b1d30b0;
+  transform: translateX(-13%) rotate(15deg);
+}
+
+.lab-record[data-paused] :is(.lab-record__reflection, .lab-record__print) {
+  animation-play-state: paused;
+}
+
+.lab-record[data-paused] .lab-record__arm {
+  transform: rotate(2deg);
+}
+
+@keyframes lab-record-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-record .lab-record__arm { transition: none; }
+}
