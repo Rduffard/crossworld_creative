@@ -44,7 +44,7 @@ function CommunityHeroBar({
           type="button"
         >
           + Create Space
-        </button> : <Link className="community-button community-button--primary" to="/">Sign in</Link>}
+        </button> : <Link className="community-button community-button--primary" to="/login">Sign in</Link>}
         {isAuthenticated && newThreadHref && <Link className="community-button community-button--secondary" to={newThreadHref}>
           + New Thread
         </Link>}

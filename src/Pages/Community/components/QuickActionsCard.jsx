@@ -19,7 +19,7 @@ function QuickActionsCard({ isAuthenticated, joinSpaceHref, newThreadHref, onCre
         >
           <strong>Create a Space</strong>
           <span>Launch a new space for your team, story, or experiment.</span>
-        </button> : <Link className="community-action-button" to="/">Sign in to create a space</Link>}
+        </button> : <Link className="community-action-button" to="/login">Sign in to create a space</Link>}
 
         {isAuthenticated && newThreadHref && <Link className="community-action-button" to={newThreadHref}>
           <strong>Start Thread</strong>

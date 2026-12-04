@@ -155,6 +155,7 @@
 }
 .cw-lab-press-art canvas { display: block; width: 100% !important; height: auto !important; }
 .cw-lab-press-art > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cw-lab-worlds-art svg { display: block; width: 100%; height: auto; }
 .cw-lab-press figcaption {
   display: flex;
   flex-wrap: wrap;

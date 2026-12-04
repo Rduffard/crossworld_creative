@@ -1,0 +1,51 @@
+.cw-studio-entrance .login__landing {
+  animation: studio-entrance-reveal 220ms ease both;
+}
+
+@keyframes studio-entrance-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cw-studio-entrance.cw-studio-entrance--leaving .login__landing {
+    animation: studio-entrance-dismiss 170ms ease-in both;
+    pointer-events: none;
+  }
+
+  .cw-studio-handoff-arrival {
+    animation: studio-handoff-fallback-in 240ms ease-out both;
+  }
+
+  html.cw-studio-handoff::view-transition-group(root) {
+    animation-duration: 280ms;
+  }
+
+  html.cw-studio-handoff::view-transition-old(root) {
+    animation: studio-handoff-out 280ms ease-in-out both;
+  }
+
+  html.cw-studio-handoff::view-transition-new(root) {
+    animation: studio-handoff-in 280ms ease-out both;
+  }
+
+  @keyframes studio-entrance-dismiss {
+    to { opacity: .4; transform: translateY(-5px); }
+  }
+
+  @keyframes studio-handoff-out {
+    to { opacity: 0; transform: translateY(-5px); }
+  }
+
+  @keyframes studio-handoff-in {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+
+  @keyframes studio-handoff-fallback-in {
+    from { opacity: .55; transform: translateY(5px); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-studio-entrance .login__landing { animation: none; }
+}

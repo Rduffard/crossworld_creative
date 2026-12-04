@@ -71,7 +71,7 @@ function Navbar() {
                 </div>
               )}
             </div>
-          ) : <Link className="studio-signin" to="/">Sign in</Link>)}
+          ) : <Link className="studio-signin" to="/login">Sign in</Link>)}
         </div>
       </div>
     </header>

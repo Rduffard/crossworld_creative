@@ -16,6 +16,9 @@ function Landing({ phase, onEnter, onTransitionEnd }) {
             className="login__logo"
             src={logo}
             alt="Crossworld Creative"
+            width="1024"
+            height="1024"
+            fetchPriority="high"
             draggable="false"
           />
           <p className="login__tagline">Reality is just the first draft.</p>

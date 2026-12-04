@@ -9,8 +9,7 @@ function ProtectedRoute({ children }) {
   if (!loaded) return null; // swap for <Spinner /> later if you want
 
   if (!isAuthenticated) {
-    // Optional: preserve where they tried to go
-    return <Navigate to="/" replace state={{ from: location }} />;
+    return <Navigate to="/studio" replace state={{ authRequired: true, from: location }} />;
   }
 
   return children;

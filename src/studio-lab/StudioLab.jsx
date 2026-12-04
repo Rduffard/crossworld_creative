@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthModal from "../components/Auth/AuthModal/AuthModal.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import logo from "../assets/logo-noBG.png";
 import { contact, updates } from "../studio-preview/previewContent.js";
 import LintyDesk from "./LintyDesk.jsx";
 import RecordArt from "./RecordArt.jsx";
+import WorldsInMotion from "./WorldsInMotion.jsx";
 import pressPoster from "./art/draft-press.webp";
 import "./studio-lab.css";
 
@@ -188,26 +189,47 @@ function Work({ paused }) {
   );
 }
 
-export default function StudioLab() {
+export default function StudioLab({ production = false }) {
   const [paused, setPaused] = useMotionPreference();
-  const [authOpen, setAuthOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const authRequired = production && Boolean(location.state?.authRequired);
+  const [authOpen, setAuthOpen] = useState(authRequired);
   const signIn = useRef(null);
   const account = useRef(null);
+  const title = useRef(null);
+  const signedInThisVisit = useRef(false);
   const { user, loaded } = useAuth();
   const signedIn = Boolean(loaded && user);
+  const from = location.state?.from;
+  const returnTo = authRequired && (from?.pathname === "/settings" || from?.pathname === "/profile") ? from : null;
+
   const closeAuth = useCallback(() => {
     setAuthOpen(false);
+    if (authRequired && !signedInThisVisit.current) {
+      navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, { replace: true });
+    }
     requestAnimationFrame(() => (account.current ?? signIn.current)?.focus());
-  }, []);
+  }, [authRequired, location.hash, location.pathname, location.search, navigate]);
+
+  function onAuthSuccess() {
+    if (!returnTo) return;
+    signedInThisVisit.current = true;
+    navigate({ pathname: returnTo.pathname, search: returnTo.search, hash: returnTo.hash }, { replace: true });
+  }
 
   useEffect(() => {
     const previous = document.title;
-    document.title = "Studio Lab | Crossworld Creative";
+    document.title = production ? "Crossworld Creative | Studio" : "Studio Lab | Crossworld Creative";
     const anchor = document.getElementById(window.location.hash.slice(1));
     if (anchor) anchor.scrollIntoView();
     else window.scrollTo(0, 0);
     return () => { document.title = previous; };
-  }, []);
+  }, [production]);
+
+  useEffect(() => {
+    if (production && location.state?.enteredFromEntrance) title.current?.focus({ preventScroll: true });
+  }, [production, location.state?.enteredFromEntrance]);
 
   return (
     <div className="cw-lab" data-paused={paused}>
@@ -220,21 +242,21 @@ export default function StudioLab() {
           </nav>
           <div className="cw-lab-account">
             {signedIn ? <Link ref={account} to="/settings">Account</Link> :
-              <button ref={signIn} type="button" onClick={() => setAuthOpen(true)} aria-haspopup="dialog">Log in</button>}
+              <button ref={signIn} type="button" onClick={() => setAuthOpen(true)} aria-haspopup="dialog">{production ? "Account" : "Log in"}</button>}
           </div>
         </header>
         <main id="cw-lab-main" tabIndex={-1}>
           <section className="cw-lab-hero cw-lab-wrap" id="studio" aria-labelledby="cw-lab-title" tabIndex={-1}>
             <div className="cw-lab-hero-copy">
               <p className="cw-lab-eyebrow"><span aria-hidden="true">✳</span> Crossworld Creative Studio Lab</p>
-              <h1 id="cw-lab-title">Reality is just<br /><em>the first draft.</em></h1>
+              <h1 id="cw-lab-title" ref={title} tabIndex={production ? -1 : undefined}>Reality is just<br /><em>the first draft.</em></h1>
               <p className="cw-lab-deck">An independent studio for software, games, music, writing and the communities that grow around them.</p>
               <div className="cw-lab-hero-actions">
                 <a className="cw-lab-button" href="#work">Explore the work</a>
                 <a className="cw-lab-text-link" href="#about">About the studio</a>
               </div>
             </div>
-            <DraftPress paused={paused} />
+            {production ? <WorldsInMotion paused={paused} /> : <DraftPress paused={paused} />}
             <button className="cw-lab-motion" type="button" onClick={() => setPaused(!paused)}>
               {paused ? "Enable site animation" : "Pause site animation"}
             </button>
@@ -283,7 +305,7 @@ export default function StudioLab() {
           </nav>
         </footer>
       </div>
-      {authOpen && <AuthModal isOpen onClose={closeAuth} />}
+      {authOpen && <AuthModal isOpen onClose={closeAuth} onSuccess={onAuthSuccess} />}
     </div>
   );
 }

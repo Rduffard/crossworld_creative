@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
+import { getContinueDestination } from "./authHandoff.js";
 
 import Landing from "./components/Landing/Landing.jsx";
 import AuthShell from "./components/AuthShell/AuthShell.jsx";
@@ -10,11 +11,15 @@ import SignupForm from "../../components/Auth/SignupForm.jsx";
 
 import "./Login.css";
 
-function Login() {
-  const [phase, setPhase] = useState("landing");
+function Login({ initiallyOpen = false }) {
+  const { search } = useLocation();
+  const app = new URLSearchParams(search).get("continue");
+  const destination = getContinueDestination(app);
+  const startsOpen = initiallyOpen || Boolean(destination);
+  const [phase, setPhase] = useState(startsOpen ? "open" : "landing");
   const [authMode, setAuthMode] = useState("login");
   const [swapDir, setSwapDir] = useState("forward");
-  const [shellActive, setShellActive] = useState(false);
+  const [shellActive, setShellActive] = useState(startsOpen);
   const [isBooting, setIsBooting] = useState(true);
   const [pendingRoute, setPendingRoute] = useState(null);
   const [authError, setAuthError] = useState("");
@@ -23,18 +28,9 @@ function Login() {
 
   const { login, signup, isAuthenticated, loaded, owner } = useAuth();
   const navigate = useNavigate();
-  const app = new URLSearchParams(window.location.search).get("continue");
-  const destination = new Map([
-    ["ops", "https://ops.crossworldcreative.com/sso/start"],
-    ["squash", "https://squash.crossworldcreative.com/dashboard"],
-  ]).get(app);
   useEffect(() => {
-    if (!loaded || !destination) return;
-    if (isAuthenticated && (owner || app === "squash")) {
+    if (loaded && destination && isAuthenticated && (owner || app === "squash")) {
       window.location.replace(destination);
-    } else if (!isAuthenticated) {
-      setPhase("open");
-      setShellActive(true);
     }
   }, [app, destination, isAuthenticated, loaded, owner]);
 
@@ -200,7 +196,7 @@ function Login() {
             <LoginForm
               emailInputRef={emailInputRef}
               isAuthenticated={isAuthenticated}
-              error={authError || (destination && isAuthenticated && !owner && app !== "squash"
+              error={authError || (loaded && destination && isAuthenticated && !owner && app !== "squash"
                 ? "This application is available to the Crossworld owner." : "")}
               onClose={closeShell}
               onSubmit={handleLoginSubmit}

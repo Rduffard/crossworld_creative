@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import DashboardShell from "../components/DashboadShell/DashboardShell.jsx";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 
 import Login from "../Pages/Login/Login";
+import { getContinueDestination } from "../Pages/Login/authHandoff";
+import StudioEntrance from "../Pages/Login/StudioEntrance.jsx";
 import Dashboard from "../Pages/Dashboard/Dashboard";
 import Projects, { ProjectDetail } from "../Pages/Projects/Projects";
 import Music, { SoloProjects } from "../Pages/Music/Music";
@@ -15,23 +16,34 @@ import CommunitySpace from "../Pages/Community/CommunitySpace";
 import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
 import StudioPreview from "../studio-preview/StudioPreview.jsx";
+import StudioLab from "../studio-lab/StudioLab.jsx";
 
 import "./App.css";
 
-const StudioLab = lazy(() => import("../studio-lab/StudioLab.jsx"));
+function Entrance() {
+  const { search } = useLocation();
+  const app = new URLSearchParams(search).get("continue");
+  return getContinueDestination(app) ? <Login key={app} /> : <StudioEntrance />;
+}
+
+function ProductionStudio() {
+  const { state } = useLocation();
+  return (
+    <div className={state?.fallbackHandoff ? "cw-studio-handoff-arrival" : undefined}>
+      <StudioLab production />
+    </div>
+  );
+}
 
 function App() {
   return (
     <div className="app">
       <Routes>
-        {/* Public landing / login */}
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Entrance />} />
+        <Route path="/studio" element={<ProductionStudio />} />
+        <Route path="/login" element={<Login initiallyOpen />} />
         <Route path="/studio-preview/:section?" element={<StudioPreview />} />
-        <Route path="/studio-lab" element={
-          <Suspense fallback={<main><p role="status">Loading Studio Lab…</p></main>}>
-            <StudioLab />
-          </Suspense>
-        } />
+        <Route path="/studio-lab" element={<StudioLab />} />
 
         {/* Dashboard section (public) */}
         <Route path="/dashboard" element={<DashboardShell />}>
