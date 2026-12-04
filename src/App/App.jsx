@@ -11,6 +11,7 @@ import Dashboard from "../Pages/Dashboard/Dashboard";
 import Projects, { ProjectDetail } from "../Pages/Projects/Projects";
 import Music, { SoloProjects } from "../Pages/Music/Music";
 import Games, { TaxiCopGame } from "../Pages/Games/Games";
+import StudioGames from "../Pages/Games/StudioGames.jsx";
 import Literature, { LiteratureDetail } from "../Pages/Literature/Literature";
 import Community from "../Pages/Community/Community";
 import CommunitySpace from "../Pages/Community/CommunitySpace";
@@ -46,7 +47,11 @@ function App() {
         <Route path="/" element={<Entrance />} />
         <Route element={<StudioLayout />}>
           {studioRoutes.map(({ path, label, links }) => (
-            <Route key={path} path={path} element={path === "/engineering" ? <StudioEngineering /> : links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />} />
+            <Route key={path} path={path} element={
+              path === "/games" ? <StudioGames /> :
+              path === "/engineering" ? <StudioEngineering /> :
+              links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />
+            } />
           ))}
         </Route>
         <Route path="/login" element={<Login initiallyOpen />} />
