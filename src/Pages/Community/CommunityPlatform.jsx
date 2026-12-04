@@ -58,7 +58,9 @@ function CommunityLanding({ client, identity, onSignIn, paused, platformOwner })
           <h1 id="cw-common-title" tabIndex={-1}>The Common<br /><em>Room.</em></h1>
           <p>Talk shop, share what you’re making, or pull up a chair and see what’s happening across Crossworld.</p>
           <div className="community-tools">
-            <Link className="community-primary" to={featuredId ? creativeLinks.home : "#community-directory"}>Browse discussions</Link>
+            <Link className="community-primary" to={featuredId ? creativeLinks.home : "#community-directory"}>
+              {featuredId ? "Browse discussions" : "Explore discussion rooms"}
+            </Link>
             {featuredId && <Link className="community-link" to={creativeLinks.chat()}>Open live chat</Link>}
             {!identity && <button onClick={onSignIn}>Sign in</button>}
             {identity && <Link className="community-link" to={communityHome + "/notifications"}>Notifications</Link>}
