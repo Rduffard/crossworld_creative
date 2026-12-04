@@ -27,14 +27,7 @@ export const studioRoutes = [
       ["Solo projects", "/music/solo-projects"],
     ],
   },
-  {
-    label: "Writing",
-    path: "/writing",
-    links: [
-      ["Taxi Cop novel", "/dashboard/literature/taxi-cop"],
-      ["Persona Non Grata", "/dashboard/literature/persona-non-grata"],
-    ],
-  },
+  { label: "Writing", path: "/writing" },
   {
     label: "Community",
     path: "/community",

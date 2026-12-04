@@ -26,8 +26,10 @@ export default function StudioLayout() {
   const navigate = useNavigate();
   const navigationType = useNavigationType();
   const { pathname, hash } = location;
-  const route = studioRoutes.find(({ path }) => matchPath(path, pathname));
+  const isReader = Boolean(matchPath("/writing/taxi-cop", pathname));
+  const route = studioRoutes.find(({ path }) => matchPath(path, isReader ? "/writing" : pathname));
   const isStudio = route.path === "/studio";
+  const pageTitle = isReader ? "Taxi Cop" : route.label;
   const authRequired = Boolean(location.state?.authRequired);
   const [authOpen, setAuthOpen] = useState(authRequired);
   const signIn = useRef(null);
@@ -55,9 +57,9 @@ export default function StudioLayout() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `Crossworld Creative | ${route.label}`;
+    document.title = `Crossworld Creative | ${pageTitle}`;
     return () => { document.title = previous; };
-  }, [route.label]);
+  }, [pageTitle]);
 
   useEffect(() => {
     if (hash) {
@@ -78,7 +80,7 @@ export default function StudioLayout() {
               <img src={logo} width="1024" height="1024" alt="Crossworld Creative" />
             </Link>
             <nav aria-label="Studio disciplines" className="cw-lab-nav">
-              {studioRoutes.map(({ label, path }) => <NavLink key={path} to={path} end>{label}</NavLink>)}
+              {studioRoutes.map(({ label, path }) => <NavLink key={path} to={path} end={path !== "/writing"}>{label}</NavLink>)}
             </nav>
             <div className={signedIn ? "cw-lab-account cw-lab-account--signed-in" : "cw-lab-account"}>
               {signedIn ? <Link ref={account} to="/settings">Account</Link> :

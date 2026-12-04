@@ -12,7 +12,8 @@ import Projects, { ProjectDetail } from "../Pages/Projects/Projects";
 import Music, { SoloProjects } from "../Pages/Music/Music";
 import Games, { TaxiCopGame } from "../Pages/Games/Games";
 import StudioGames from "../Pages/Games/StudioGames.jsx";
-import Literature, { LiteratureDetail } from "../Pages/Literature/Literature";
+import Writing from "../Pages/Writing/Writing.jsx";
+import TaxiCopReader from "../Pages/Writing/TaxiCopReader.jsx";
 import Community from "../Pages/Community/Community";
 import CommunitySpace from "../Pages/Community/CommunitySpace";
 import Profile from "../Pages/Profile/Profile";
@@ -50,9 +51,11 @@ function App() {
             <Route key={path} path={path} element={
               path === "/games" ? <StudioGames /> :
               path === "/engineering" ? <StudioEngineering /> :
+              path === "/writing" ? <Writing /> :
               links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />
             } />
           ))}
+          <Route path="/writing/taxi-cop" element={<TaxiCopReader />} />
         </Route>
         <Route path="/login" element={<Login initiallyOpen />} />
 
@@ -65,8 +68,8 @@ function App() {
           <Route path="music/solo-projects" element={<SoloProjects />} />
           <Route path="games" element={<Games />} />
           <Route path="games/taxi-cop" element={<TaxiCopGame />} />
-          <Route path="literature" element={<Literature />} />
-          <Route path="literature/:workId" element={<LiteratureDetail />} />
+          <Route path="literature/taxi-cop" element={<Navigate to="/writing/taxi-cop" replace />} />
+          <Route path="literature/*" element={<Navigate to="/writing" replace />} />
           <Route path="community" element={<Community />} />
           <Route path="community/spaces/:spaceSlug" element={<CommunitySpace />} />
         </Route>
@@ -84,9 +87,8 @@ function App() {
 
         <Route path="/games/taxi-cop" element={<Navigate to="/dashboard/games/taxi-cop" replace />} />
         <Route path="/music/solo-projects" element={<Navigate to="/dashboard/music/solo-projects" replace />} />
-        <Route path="/literature/:workId" element={<DashboardShell />}>
-          <Route index element={<LiteratureDetail />} />
-        </Route>
+        <Route path="/literature/taxi-cop" element={<Navigate to="/writing/taxi-cop" replace />} />
+        <Route path="/literature/*" element={<Navigate to="/writing" replace />} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
