@@ -1,5 +1,6 @@
+import { lazy, Suspense } from "react";
 import { preload } from "react-dom";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 
 import DashboardShell from "../components/DashboadShell/DashboardShell.jsx";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
@@ -14,8 +15,6 @@ import Games, { TaxiCopGame } from "../Pages/Games/Games";
 import StudioGames from "../Pages/Games/StudioGames.jsx";
 import Writing from "../Pages/Writing/Writing.jsx";
 import TaxiCopReader from "../Pages/Writing/TaxiCopReader.jsx";
-import Community from "../Pages/Community/Community";
-import CommunitySpace from "../Pages/Community/CommunitySpace";
 import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
 import StudioLayout from "../studio/StudioLayout.jsx";
@@ -27,6 +26,17 @@ import { useAuth } from "../hooks/useAuth.js";
 import logo from "../assets/logo-noBG.png";
 
 import "./App.css";
+
+const CommunityPlatform = lazy(() => import("../Pages/Community/CommunityPlatform.jsx"));
+
+function CommunityEntry() {
+  return <Suspense fallback={<p className="cw-lab-wrap" role="status">Opening Community…</p>}><CommunityPlatform /></Suspense>;
+}
+
+function LegacyCommunitySpace() {
+  const { spaceSlug } = useParams();
+  return <Navigate to={"/community/spaces/" + encodeURIComponent(spaceSlug)} replace />;
+}
 
 function Entrance() {
   const { search } = useLocation();
@@ -47,7 +57,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Entrance />} />
         <Route element={<StudioLayout />}>
-          {studioRoutes.map(({ path, label, links }) => (
+          {studioRoutes.filter(({ path }) => path !== "/community").map(({ path, label, links }) => (
             <Route key={path} path={path} element={
               path === "/games" ? <StudioGames /> :
               path === "/engineering" ? <StudioEngineering /> :
@@ -55,6 +65,7 @@ function App() {
               links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />
             } />
           ))}
+          <Route path="/community/*" element={<CommunityEntry />} />
           <Route path="/writing/taxi-cop" element={<TaxiCopReader />} />
         </Route>
         <Route path="/login" element={<Login initiallyOpen />} />
@@ -70,8 +81,8 @@ function App() {
           <Route path="games/taxi-cop" element={<TaxiCopGame />} />
           <Route path="literature/taxi-cop" element={<Navigate to="/writing/taxi-cop" replace />} />
           <Route path="literature/*" element={<Navigate to="/writing" replace />} />
-          <Route path="community" element={<Community />} />
-          <Route path="community/spaces/:spaceSlug" element={<CommunitySpace />} />
+          <Route path="community" element={<Navigate to="/community" replace />} />
+          <Route path="community/spaces/:spaceSlug" element={<LegacyCommunitySpace />} />
         </Route>
 
         <Route

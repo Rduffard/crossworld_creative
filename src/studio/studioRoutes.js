@@ -28,12 +28,5 @@ export const studioRoutes = [
     ],
   },
   { label: "Writing", path: "/writing" },
-  {
-    label: "Community",
-    path: "/community",
-    links: [
-      ["Browse community spaces", "/dashboard/community"],
-      ["Development log", "/studio#updates"],
-    ],
-  },
+  { label: "Community", path: "/community" },
 ];

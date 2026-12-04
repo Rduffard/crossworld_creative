@@ -27,7 +27,8 @@ export default function StudioLayout() {
   const navigationType = useNavigationType();
   const { pathname, hash } = location;
   const isReader = Boolean(matchPath("/writing/taxi-cop", pathname));
-  const route = studioRoutes.find(({ path }) => matchPath(path, isReader ? "/writing" : pathname));
+  const route = studioRoutes.find(({ path }) =>
+    matchPath({ path, end: path !== "/community" }, isReader ? "/writing" : pathname));
   const isStudio = route.path === "/studio";
   const pageTitle = isReader ? "Taxi Cop" : route.label;
   const authRequired = Boolean(location.state?.authRequired);
@@ -80,7 +81,7 @@ export default function StudioLayout() {
               <img src={logo} width="1024" height="1024" alt="Crossworld Creative" />
             </Link>
             <nav aria-label="Studio disciplines" className="cw-lab-nav">
-              {studioRoutes.map(({ label, path }) => <NavLink key={path} to={path} end={path !== "/writing"}>{label}</NavLink>)}
+              {studioRoutes.map(({ label, path }) => <NavLink key={path} to={path} end={path !== "/writing" && path !== "/community"}>{label}</NavLink>)}
             </nav>
             <div className={signedIn ? "cw-lab-account cw-lab-account--signed-in" : "cw-lab-account"}>
               {signedIn ? <Link ref={account} to="/settings">Account</Link> :
@@ -94,7 +95,7 @@ export default function StudioLayout() {
             </div>
           </header>
           <main id="cw-lab-main" ref={main} tabIndex={-1}>
-            <Outlet context={{ paused, setPaused }} />
+            <Outlet context={{ paused, setPaused, openAuth: () => setAuthOpen(true) }} />
           </main>
           <footer className="cw-lab-footer cw-lab-wrap">
             <span>Crossworld Creative</span>
