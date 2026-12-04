@@ -4,78 +4,68 @@ import WorldsArt from "./WorldsArt.jsx";
 const duration = 19_600;
 const frameInterval = 1000 / 40;
 const rests = [
-  { time: 5_700, text: "The software chip reaches the turntable and cues the record." },
-  { time: 8_780, text: "A folded manuscript carries the music back across the worlds." },
-  { time: 12_850, text: "Two speech bubbles answer as the game die lands." },
-  { time: 0, text: "Two overlapping worlds settle before the next exchange." },
+  { time: 5_500, text: "The two rings open apart as gold and teal arcs turn in opposite directions." },
+  { time: 9_250, text: "The rings draw closer and their overlap widens into a striped lens." },
+  { time: 13_000, text: "The gold band crosses the overlap on the opposite diagonal." },
+  { time: 0, text: "The rings settle back into the offset Crossworld mark." },
 ];
 
-// Held poses repeat between actions. The final pose matches the first.
-// Columns are time, x, y, angle, horizontal scale, vertical scale, and opacity.
+// A quiet opening, an outward turn, a central crossing, and a return.
+// Columns are time, x, y, angle, horizontal scale, and vertical scale.
 const tracks = {
-  terminal: [
-    [0, 202, 185, -10], [2100, 202, 185, -10], [2390, 202, 189, -14, 1.07, .93],
-    [2750, 208, 169, -1], [3120, 202, 185, -10], [duration, 202, 185, -10],
+  "left-field": [
+    [0], [2_600], [5_400, -16, 21], [6_500, -16, 21],
+    [9_250, 37, 26], [10_500, 37, 26], [13_000, 18, -10],
+    [15_800], [duration],
   ],
-  chip: [
-    [0, 277, 254, -12], [2200, 277, 254, -12], [2550, 268, 252, -20],
-    [3040, 300, 245, 3], [3690, 352, 281, 21], [4410, 412, 306, -8],
-    [5140, 469, 300, 6], [5620, 474, 308, 10, 1.12, .83], [5870, 466, 301, 4],
-    [13000, 466, 301, 4], [14000, 415, 328, -7], [15000, 329, 299, -16],
-    [16000, 277, 254, -12], [duration, 277, 254, -12],
+  "right-field": [
+    [0], [2_850], [5_400, 20, -18], [6_500, 20, -18],
+    [9_250, -29, -26], [10_500, -29, -26], [13_000, 16, -28],
+    [15_800], [duration],
   ],
-  needle: [
-    [0, 43, -25, -15], [5200, 43, -25, -15], [5800, 43, -25, 25],
-    [12500, 43, -25, 25], [13200, 43, -25, -15], [duration, 43, -25, -15],
+  "left-band": [
+    [0], [2_100], [5_200, 0, 0, 68], [6_400, 0, 0, 68],
+    [9_250, 0, 0, 150], [10_550, 0, 0, 150], [13_000, 0, 0, 217],
+    [16_400, 0, 0, 360], [duration, 0, 0, 360],
   ],
-  record: [[0, -10, 0, 0], [5480, -10, 0, 0], [13100, -10, 0, 1440], [duration, -10, 0, 1440]],
-  note: [
-    [0, 551, 263, 9], [5530, 551, 263, 9], [5940, 551, 227, -4],
-    [6900, 505, 175, -24], [7900, 447, 180, 14], [8750, 350, 214, -11],
-    [9810, 259, 278, -14], [10300, 275, 313, 11], [11600, 333, 345, 23],
-    [12100, 367, 351, 2], [12570, 366, 346, 7, 1.16, 1.16],
-    [13120, 393, 335, 9], [14300, 488, 249, 17], [15300, 551, 263, 9], [duration, 551, 263, 9],
+  "right-band": [
+    [0], [2_450], [5_550, 0, 0, -61], [6_500, 0, 0, -61],
+    [9_250, 0, 0, -131], [10_550, 0, 0, -131], [13_000, 0, 0, -219],
+    [16_400, 0, 0, -360], [duration, 0, 0, -360],
   ],
-  manuscript: [
-    [0, 479, 215, 12], [7100, 479, 215, 12], [7530, 473, 219, 1, 1.04, .94],
-    [8050, 479, 215, 12], [duration, 479, 215, 12],
+  etching: [
+    [0], [2_400], [5_500, 0, 0, -32], [6_550, 0, 0, -32],
+    [9_250, 0, 0, 145], [10_600, 0, 0, 145], [13_000, 0, 0, 190],
+    [16_450, 0, 0, 360], [duration, 0, 0, 360],
   ],
-  plane: [
-    [0, 393, 242, -15], [7200, 393, 242, -15], [7650, 419, 225, -22],
-    [8250, 414, 195, -8], [8800, 349, 201, 16, -1, 1], [9370, 285, 240, -2, -1, 1],
-    [10150, 242, 270, -24, -1, 1], [11150, 267, 225, -25], [12650, 323, 179, -7],
-    [14200, 388, 191, 19], [15300, 393, 242, -15], [duration, 393, 242, -15],
+  "center-rules": [
+    [0], [2_850], [5_500, 0, 0, 47], [6_550, 0, 0, 47],
+    [9_250, 0, 0, -141], [10_700, 0, 0, -141],
+    [13_000, 0, 0, -207], [16_500, 0, 0, -360], [duration, 0, 0, -360],
   ],
-  die: [
-    [0, 208, 341, -17], [9250, 208, 341, -17], [9630, 208, 348, -28, 1.15, .83],
-    [10110, 226, 292, 111], [10500, 241, 310, 268], [10950, 247, 342, 359],
-    [11190, 245, 349, 350, 1.19, .79], [11580, 242, 341, 360],
-    [13300, 242, 341, 360], [13900, 228, 325, 354], [14550, 208, 341, 343], [duration, 208, 341, 343],
+  "lens-fold": [
+    [0, 0, 0, -36], [2_850, 0, 0, -36],
+    [5_500, -7, -31, -62, 1, .58], [6_700, -7, -31, -62, 1, .58],
+    [9_250, 2, -4, 0, 1, 1.55], [10_600, 2, -4, 0, 1, 1.55],
+    [13_000, 16, 13, 54, 1, .73],
+    [16_100, 0, 0, -36], [duration, 0, 0, -36],
   ],
-  speech: [
-    [0, 368, 385, -9], [11700, 368, 385, -9], [12180, 362, 372, -13, 1.14, 1.12],
-    [12480, 369, 377, -7, .96, 1.03], [12970, 368, 385, -9], [duration, 368, 385, -9],
-  ],
-  reply: [
-    [0, 403, 407, 8], [12340, 403, 407, 8], [12850, 414, 397, 14, 1.15, 1.13],
-    [13290, 407, 402, 7], [13800, 403, 407, 8], [duration, 403, 407, 8],
-  ],
-  spark: [
-    [0, 473, 282, 0, .6, .6, 0], [5410, 473, 282, 0, .6, .6, 0],
-    [5690, 473, 275, 13, 1, 1, 1], [6150, 473, 259, 24, 1.14, 1.14, 0],
-    [10850, 245, 334, 29, .52, .52, 0], [11140, 255, 310, 12, .94, .94, 1],
-    [11600, 264, 300, -19, 1.1, 1.1, 0], [duration, 473, 282, 0, .6, .6, 0],
+  register: [
+    [0, 0, 0, -29], [2_050, 0, 0, -29],
+    [5_500, 0, 0, -2], [6_600, 0, 0, -2],
+    [9_250, 0, 0, 37], [10_650, 0, 0, 37], [13_000, 0, 0, -53],
+    [16_200, 0, 0, -29], [duration, 0, 0, -29],
   ],
 };
 
-function poseAt(track, time, name) {
+function poseAt(track, time) {
   const point = track.findIndex(([offset]) => offset > time);
   const end = point < 0 ? track.length - 1 : point;
   const a = track[end - 1];
   const b = track[end];
   const progress = (time - a[0]) / (b[0] - a[0]);
-  const amount = name === "record" ? progress : progress * progress * (3 - 2 * progress);
-  return Array.from({ length: 6 }, (_, index) => {
+  const amount = progress * progress * (3 - 2 * progress);
+  return Array.from({ length: 5 }, (_, index) => {
     const fallback = index > 2 ? 1 : 0;
     const start = a[index + 1] ?? fallback;
     const finish = b[index + 1] ?? fallback;
@@ -85,13 +75,12 @@ function poseAt(track, time, name) {
 
 function draw(actors, time) {
   for (const actor of actors) {
-    const [x, y, angle, sx, sy, opacity] = poseAt(actor.track, time, actor.name);
+    const [x, y, angle, sx, sy] = poseAt(actor.track, time);
     const next = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`;
     if (actor.last !== next) {
       actor.element.setAttribute("transform", next);
       actor.last = next;
     }
-    if (actor.name === "spark") actor.element.setAttribute("opacity", opacity.toFixed(3));
   }
 }
 
@@ -105,7 +94,7 @@ export default function WorldsInMotion({ paused }) {
     const state = scene.current;
     state.actors = Array.from(svg.querySelectorAll("[data-world-actor]"), (element) => {
       const name = element.dataset.worldActor;
-      return { element, name, track: tracks[name], last: "" };
+      return { element, track: tracks[name], last: "" };
     });
     let request = 0;
     let onScreen = false;
@@ -175,7 +164,7 @@ export default function WorldsInMotion({ paused }) {
           <span aria-hidden="true">✦</span> {paused ? "Next still" : "Replay the scene"}
         </button>
       </figcaption>
-      <p className="cw-lab-sr" id="cw-worlds-description">Two overlapping circles hold a terminal, a game die, a manuscript, a record player, and a pair of speech bubbles. They pass ideas between worlds.</p>
+      <p className="cw-lab-sr" id="cw-worlds-description">Two gold rings turn and slide across charcoal. Teal and copper arcs move around them while a band of gold cuts across their shared space.</p>
       <span className="cw-lab-sr" role="status">{status}</span>
     </figure>
   );

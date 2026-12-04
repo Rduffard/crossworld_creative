@@ -1,200 +1,154 @@
 import { useId } from "react";
 
-const ink = "#171b19";
-const brass = "#bb9e6b";
-const bone = "#e3d2ac";
-const copper = "#ad7258";
-const teal = "#71a39a";
+const gold = "#bc9d66";
+const copper = "#ac715a";
+const teal = "#709b92";
+const left = { x: 279, y: 220, radius: 157 };
+const right = { x: 436, y: 312, radius: 132 };
 
-function Spark({ x, y, size = 1, fill = brass }) {
-  return (
-    <path transform={`translate(${x} ${y}) scale(${size})`}
-      d="M0-15v8M0 7v8m-15-15h8M7 0h8m-15-3 3 3-3 3-3-3Z"
-      fill="none" stroke={fill} strokeWidth="1.6" strokeLinecap="round" />
-  );
+function arc(radius, start, end) {
+  const point = (angle) => {
+    const rad = (angle - 90) * Math.PI / 180;
+    return `${(Math.cos(rad) * radius).toFixed(3)} ${(Math.sin(rad) * radius).toFixed(3)}`;
+  };
+  return `M${point(start)}A${radius} ${radius} 0 ${end - start > 180 ? 1 : 0} 1 ${point(end)}`;
 }
 
-function StudioMap({ left, right, dots, etching }) {
+function PlateMarks() {
   return (
-    <>
-      <rect x="29" y="29" width="662" height="490" fill={`url(#${dots})`} />
-      <g fill="none" stroke={brass} strokeWidth="1">
-        <path d="M31 109V37h79m500 0h79v72m0 330v72h-79m-500 0H31v-72" opacity=".27" />
-        <path d="M42 109h27m-14-13v27m599 309h23m-12-12v24M45 468h48m-40 10h22M626 83h34m-28-9h20" opacity=".42" />
-        <path d="M31 389h658M31 137h658" opacity=".14" />
-      </g>
-      <circle cx="267" cy="233" r="181" fill="#252c28" />
-      <circle cx="459" cy="315" r="155" fill="#332b25" />
-      <circle cx="459" cy="315" r="155" clipPath={`url(#${left})`} fill="#34362b" />
-      <circle cx="459" cy="315" r="155" clipPath={`url(#${left})`} fill={`url(#${etching})`} />
-      <g clipPath={`url(#${left})`}>
-        <path d="M100 257h192m-196 7h139m-125 7h88m-60 110h127m-116 7h95m-76 7h54"
-          fill="none" stroke={teal} strokeWidth="1" opacity=".25" />
-        <path d="M126 208h102v-79H126Zm51 145h93v47h-93Z" fill={`url(#${dots})`} />
-      </g>
-      <g clipPath={`url(#${right})`}>
-        <path d="M468 386c53-31 116-38 152-34l-10 94-62 32-67-12Z" fill={`url(#${etching})`} />
-        <path d="M520 214h53m-41 7h54m-44 7h51m-38 7h47" fill="none" stroke={copper} strokeWidth="1" opacity=".34" />
-      </g>
-      <g stroke={brass} fill="none">
-        <circle cx="267" cy="233" r="181" strokeWidth="2" />
-        <circle cx="459" cy="315" r="155" strokeWidth="2" />
-        <circle cx="267" cy="233" r="173" strokeWidth=".85" opacity=".45" />
-        <circle cx="459" cy="315" r="147" strokeWidth=".85" opacity=".45" />
-        <path d="M267 44v17m0 345v17M77 233h19m341 0h19M459 151v18m0 292v18M295 315h19m292 0h17" opacity=".7" />
-      </g>
-      <path d="M112 359c38 0 49-45 105-51 57-6 84 29 121 26 36-3 67-53 106-52 39 2 79 26 114 13l37-24M280 198c50-43 83-36 124-12 27 17 59 12 86-4"
-        stroke={brass} strokeWidth="1.45" strokeDasharray="2 6" strokeLinecap="round" fill="none" opacity=".52" />
-      <circle cx="338" cy="334" r="3" fill={brass} opacity=".76" />
-      <circle cx="441" cy="282" r="3" fill={brass} opacity=".76" />
-      <Spark x={105} y={362} size={.6} fill={teal} />
-      <Spark x={366} y={82} size={.68} />
-      <Spark x={625} y={192} size={.68} />
-      <Spark x={607} y={426} size={.54} fill={copper} />
-    </>
-  );
-}
-
-function Terminal() {
-  return (
-    <g data-world-actor="terminal" transform="translate(202 185) rotate(-10)" stroke={brass} strokeWidth="1.6" strokeLinejoin="round">
-      <path d="M-22 27v9h-12l-7 9h78l-7-9H15v-9Z" fill="#63473a" />
-      <path d="M-53-22 29-34l21 10v48L30 32l-83-5Z" fill="#3e3630" />
-      <path d="M33-18v39m5-40v36m5-38v34" stroke={copper} strokeWidth="1" />
-      <rect x="-53" y="-25" width="85" height="54" rx="4" fill="#9d7157" />
-      <rect x="-47" y="-19" width="69" height="37" rx="4" fill="#203936" stroke={ink} strokeWidth="2.6" />
-      <path d="M-43-12h60m-60 7h60m-60 7h60m-60 7h60" stroke={teal} strokeOpacity=".21" strokeWidth="1" />
-      <path d="m-34-8 8 7-8 7m15 0h13" fill="none" stroke="#acd1bd" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M-25 41H18M-15 23H5m3 0h5" stroke={bone} strokeWidth="1" strokeLinecap="round" />
-      <circle cx="22" cy="23" r="2" fill={bone} stroke="none" />
+    <g fill="none" stroke={gold}>
+      <path d="M47 103V46h59m508 0h59v57m0 342v57h-59m-508 0H47v-57"
+        opacity=".28" />
+      <path d="M47 274h626M360 46v456" strokeDasharray="2 7" opacity=".21" />
+      <path d="M47 153h8m-8 40h8m-8 40h8m-8 41h13m-13 40h8m-8 40h8m-8 40h8m610-241h8m-8 40h8m-8 40h8m-13 41h13m-8 40h8m-8 40h8m-8 40h8M360 43v7m0 448v7" opacity=".37" />
+      <path d="M88 123h19m-9.5-9.5v19M604 427h19m-9.5-9.5v19" opacity=".54" />
+      <path d="M546 89h78m-46 7h46m-26 7h26M96 455h74m-74 7h49m-49 7h26" opacity=".27" />
     </g>
   );
 }
 
-function GameDie() {
+function LeftField({ shade }) {
   return (
-    <g data-world-actor="die" transform="translate(208 341) rotate(-17)" stroke={brass} strokeWidth="1.5" strokeLinejoin="round">
-      <ellipse cx="7" cy="29" rx="35" ry="7" fill={ink} opacity=".65" stroke="none" />
-      <path d="m-29-14 12-13h45l11 10v31L25 27h-45l-9-8Z" fill="#335450" />
-      <path d="M-27-13h45l7 6v34h-45l-9-8v-26Z" fill="#63978f" />
-      <path d="m18-13 10-14m-43 6h29m13 7 8-6m-7 19 7-7m-7 18 7-7m-7 17 7-7" fill="none" stroke={bone} strokeWidth=".9" opacity=".62" />
-      <g fill="#213431" stroke="none">
-        <circle cx="-17" cy="-3" r="3.5" />
-        <circle cx="-17" cy="17" r="3.5" />
-        <circle cx="-2" cy="7" r="3.5" />
-        <circle cx="13" cy="-3" r="3.5" />
-        <circle cx="13" cy="17" r="3.5" />
-      </g>
-    </g>
-  );
-}
-
-function Manuscript() {
-  return (
-    <g data-world-actor="manuscript" transform="translate(479 215) rotate(12)" stroke={ink} strokeWidth="1.8" strokeLinejoin="round">
-      <path d="M-32-34h49l15 17v55h-64Z" fill="#74523f" stroke={brass} transform="translate(5 4)" />
-      <path d="M-33-38h51l15 17v56h-66Z" fill={bone} />
-      <path d="M18-38v17h15" fill="#b49768" />
-      <path d="M-22-22H7m-29 10H22M-22-5H20m-42 7h42m-42 7h34m-34 7H9" fill="none" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M-25 27h44" stroke="#a16850" strokeWidth="1.2" />
-    </g>
-  );
-}
-
-function Turntable() {
-  return (
-    <g transform="translate(527 337) rotate(9)" stroke={brass} strokeWidth="1.55" strokeLinejoin="round">
-      <rect x="-57" y="-43" width="115" height="88" rx="5" fill="#4d352a" transform="translate(3 4)" />
-      <rect x="-57" y="-43" width="115" height="88" rx="5" fill="#875b48" />
-      <rect x="-52" y="-38" width="105" height="78" rx="3" fill="#352d28" stroke="#aa7c59" />
-      <g data-world-actor="record" transform="translate(-10 0)">
-        <circle r="34" fill="#1b2524" />
-        <g fill="none" stroke={teal} strokeWidth=".8" opacity=".72">
-          <circle r="29" /><circle r="23" /><circle r="17" />
+    <g data-world-actor="left-field">
+      <g transform={`translate(${left.x} ${left.y})`}>
+        <circle r={left.radius} fill="#2a2923" stroke={gold} strokeWidth="1.45" />
+        <circle r="149" fill="none" stroke={gold} strokeOpacity=".48" />
+        <circle r="109" fill="none" stroke={gold} strokeOpacity=".35" />
+        <circle r="65" fill="#201e1a" fillOpacity=".6" stroke={gold} strokeOpacity=".38" />
+        <path d="M-157 0H157M0-157V157" stroke={gold} strokeWidth=".8" strokeOpacity=".21" />
+        <g data-world-actor="left-band" fill="none">
+          <path d={arc(130, 193, 316)} stroke={`url(#${shade})`} strokeWidth="36" />
+          <path d={arc(146, 192, 315)} stroke="#d9b780" strokeWidth="1.2" strokeOpacity=".76" />
+          <path d={arc(116, 193, 316)} stroke="#dfb87b" strokeWidth="1" strokeOpacity=".51" />
+          <path d={arc(142, 335, 459)} stroke={gold} strokeWidth="1" opacity=".58" />
+          <path d={arc(100, 312, 397)} stroke={teal} strokeWidth="2" />
+          <path d={arc(86, 110, 205)} stroke={gold} strokeWidth="2" strokeOpacity=".63" />
+          <path d={arc(92, 135, 166)} stroke={gold} strokeWidth="6" strokeOpacity=".48" />
+          <path d={arc(96, 337, 388)} stroke={gold} strokeWidth="1" opacity=".65" />
         </g>
-        <path d="M-22-18A28 28 0 0 1 6-27M24 12A27 27 0 0 1-6 27M-15-13A20 20 0 0 1 4-19" stroke={bone} strokeWidth="1.3" fill="none" strokeLinecap="round" />
-        <circle r="12" fill={copper} stroke={ink} />
-        <path d="M-6 3 7-3" stroke={bone} strokeWidth="1.2" />
-        <circle r="2" fill={ink} stroke="none" />
+        <g data-world-actor="etching" fill="none" stroke={gold} strokeWidth="1.05">
+          {[17, 23, 29, 35, 41, 47, 53].map(radius => (
+            <path key={radius} d={arc(radius, 221, 465)} strokeOpacity={.29 + radius / 360} />
+          ))}
+          <path d="M-7 0H7M0-7V7" strokeOpacity=".58" />
+        </g>
       </g>
-      <g data-world-actor="needle" transform="translate(43 -25) rotate(-15)">
-        <circle r="6" fill="#95764f" stroke={bone} />
-        <path d="M0 5v23l-12 7" fill="none" stroke={bone} strokeWidth="2.5" strokeLinecap="round" />
-        <path d="m-18 35 9-5 3 5-9 5Z" fill={copper} />
-      </g>
-      <path d="M33 35h11" stroke={teal} strokeWidth="2.2" strokeLinecap="round" />
     </g>
   );
 }
 
-function Conversation() {
+function RightField() {
   return (
-    <>
-      <g data-world-actor="reply" transform="translate(403 407) rotate(8)" stroke={brass} strokeWidth="1.65">
-        <path d="M-29-20h48l8 8V8l-7 7H4l-11 10V15h-22l-5-5v-25Z" fill="#467068" strokeLinejoin="round" />
-        <path d="M-18-3h27m-27 7h17" stroke={bone} fill="none" strokeWidth="1.5" strokeLinecap="round" />
+    <g data-world-actor="right-field">
+      <g transform={`translate(${right.x} ${right.y})`}>
+        <circle r={right.radius} fill="#272b26" stroke={gold} strokeWidth="1.45" />
+        <circle r="123" fill="none" stroke={gold} strokeOpacity=".54" />
+        <circle r="71" fill="none" stroke={teal} strokeOpacity=".45" />
+        <path d="M-132 0H132M0-132V132" stroke={gold} strokeOpacity=".26" strokeWidth=".8" />
+        <g data-world-actor="right-band" fill="none">
+          <path d={arc(105, 44, 159)} stroke="#476b61" strokeWidth="26" />
+          <path d={arc(117, 44, 159)} stroke={teal} strokeWidth="1.4" />
+          <path d={arc(95, 50, 159)} stroke={teal} strokeWidth="1" strokeOpacity=".82" />
+          <path d={arc(111, 178, 230)} stroke={copper} strokeWidth="15" />
+          <path d={arc(118, 178, 230)} stroke="#dc9b75" strokeWidth="1.25" />
+          <path d={arc(83, 127, 199)} stroke={gold} strokeOpacity=".66" />
+          <path d={arc(102, 233, 357)} stroke={gold} strokeOpacity=".76" />
+          <path d={arc(94, 247, 352)} stroke={gold} strokeOpacity=".33" />
+        </g>
+        <g data-world-actor="center-rules" fill="none" stroke={teal} strokeWidth="1">
+          <path d={arc(54, 18, 179)} opacity=".59" />
+          <path d={arc(45, 18, 179)} opacity=".53" />
+          <path d={arc(36, 18, 179)} opacity=".46" />
+          <path d={arc(27, 18, 179)} opacity=".39" />
+          <path d="M0-61V61" stroke={gold} opacity=".43" />
+        </g>
       </g>
-      <g data-world-actor="speech" transform="translate(368 385) rotate(-9)" stroke={brass} strokeWidth="1.65">
-        <path d="M-26-22h50l8 8V8l-8 8H4L-8 26V16h-18l-7-7v-24Z" fill="#ab775c" strokeLinejoin="round" />
-        <path d="M-20-4h38m-38 8h29" stroke="#211e1b" fill="none" strokeWidth="1.7" strokeLinecap="round" />
-      </g>
-    </>
+    </g>
   );
 }
 
-function Travelers() {
+function Lens({ leftMask, rightMask, hatch }) {
   return (
-    <>
-      <g data-world-actor="chip" transform="translate(277 254) rotate(-12)">
-        <path d="M-22-7h6m-6 7h6m-6 7h6m32-14h6m-6 7h6m-6 7h6M-7-18v6m7-6v6m7-6v6M-7 12v6m7-6v6m7-6v6"
-          fill="none" stroke={brass} strokeWidth="1.65" strokeLinecap="round" />
-        <rect x="-16" y="-13" width="32" height="26" rx="3" fill="#284641" stroke={teal} strokeWidth="1.75" />
-        <path d="M-6-5H6V5H-6Z" stroke={bone} fill="#6e9281" strokeWidth="1.15" />
+    <g clipPath={`url(#${leftMask})`}>
+      <g clipPath={`url(#${rightMask})`}>
+        <rect x="210" y="110" width="310" height="320" fill="#454034" />
+        <rect x="210" y="110" width="310" height="320" fill={`url(#${hatch})`} />
+        <g transform="translate(360 268)">
+          <g data-world-actor="lens-fold" transform="rotate(-36)">
+            <path d="M-215-10H215v22h-430Z" fill="#c3a06a" />
+            <path d="M-215 13H215v9h-430Z" fill="#93674f" />
+            <path d="M-215-24H215M-215-17H215M-215 30H215M-215 38H215" fill="none" stroke="#dcc294" strokeOpacity=".71" />
+          </g>
+        </g>
       </g>
-      <g data-world-actor="plane" transform="translate(393 242) rotate(-15)">
-        <path d="m-44-6 84-13-34 47-10-17-17 9 5-18Z" fill={bone} stroke={ink} strokeWidth="1.9" strokeLinejoin="round" />
-        <path d="M40-19-16 2l12 9Z" fill={copper} stroke={ink} strokeWidth="1.7" strokeLinejoin="round" />
-        <path d="M13-11-25-5M2-7l-16 4" fill="none" stroke="#655441" strokeWidth="1" />
-      </g>
-      <g data-world-actor="note" transform="translate(551 263) rotate(9)" stroke={bone} strokeWidth="1.65" strokeLinejoin="round">
-        <path d="M-8 13v-30l23-5v30" fill="none" strokeWidth="2.4" strokeLinecap="round" />
-        <ellipse cx="-14" cy="14" rx="8" ry="4.7" fill={teal} transform="rotate(-12 -14 14)" />
-        <ellipse cx="9" cy="9" rx="8" ry="4.7" fill={teal} transform="rotate(-12 9 9)" />
-      </g>
-      <g data-world-actor="spark" transform="translate(336 290)" opacity="0">
-        <Spark x={0} y={0} fill={bone} size={.9} />
-        <Spark x={27} y={-8} size={.68} />
-        <Spark x={-21} y={18} fill={teal} size={.6} />
-      </g>
-    </>
+    </g>
   );
 }
 
 export default function WorldsArt({ artRef }) {
   const id = useId();
-  const left = `${id}-left`;
-  const right = `${id}-right`;
-  const dots = `${id}-dots`;
-  const etching = `${id}-etching`;
+  const leftMask = `${id}-left`;
+  const rightMask = `${id}-right`;
+  const goldShade = `${id}-gold`;
+  const hatch = `${id}-hatch`;
+  const dot = `${id}-dot`;
   return (
     <svg ref={artRef} viewBox="0 0 720 548" width="720" height="548" focusable="false" aria-hidden="true">
       <defs>
-        <clipPath id={left}><circle cx="267" cy="233" r="178" /></clipPath>
-        <clipPath id={right}><circle cx="459" cy="315" r="152" /></clipPath>
-        <pattern id={dots} width="11" height="11" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r=".7" fill={brass} opacity=".20" />
+        <clipPath id={leftMask}>
+          <circle data-world-actor="left-field" cx={left.x} cy={left.y} r={left.radius - 1} />
+        </clipPath>
+        <clipPath id={rightMask}>
+          <circle data-world-actor="right-field" cx={right.x} cy={right.y} r={right.radius - 1} />
+        </clipPath>
+        <linearGradient id={goldShade} x1="1" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#876d48" />
+          <stop offset=".58" stopColor="#b28d57" />
+          <stop offset="1" stopColor="#c4a474" />
+        </linearGradient>
+        <pattern id={hatch} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <path d="M0 0v5" stroke={gold} strokeWidth="1.3" strokeOpacity=".49" />
         </pattern>
-        <pattern id={etching} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
-          <path d="M0 0v6" stroke={brass} strokeWidth="1" opacity=".16" />
+        <pattern id={dot} width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".75" fill={gold} opacity=".23" />
         </pattern>
       </defs>
-      <StudioMap left={left} right={right} dots={dots} etching={etching} />
-      <Terminal />
-      <GameDie />
-      <Manuscript />
-      <Turntable />
-      <Conversation />
-      <Travelers />
+      <rect x="72" y="69" width="576" height="409" fill={`url(#${dot})`} />
+      <PlateMarks />
+      <LeftField shade={goldShade} />
+      <RightField />
+      <Lens leftMask={leftMask} rightMask={rightMask} hatch={hatch} />
+      <g fill="none" stroke={gold} strokeWidth="1.35">
+        <circle data-world-actor="left-field" cx={left.x} cy={left.y} r={left.radius} opacity=".92" />
+        <circle data-world-actor="right-field" cx={right.x} cy={right.y} r={right.radius} opacity=".92" />
+      </g>
+      <g transform="translate(360 268)">
+        <g data-world-actor="register" transform="rotate(-29)" fill="none">
+          <path d="M-239 0H239" stroke={gold} strokeWidth=".85" opacity=".41" />
+          <path d="M-215 0h49m330 0h49" stroke="#dcc294" opacity=".65" />
+          <path d="m-235 0-4-4-4 4 4 4Zm478 0-4-4-4 4 4 4Z" fill={gold} fillOpacity=".84" />
+        </g>
+      </g>
     </svg>
   );
 }
