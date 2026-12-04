@@ -18,6 +18,7 @@ import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
 import StudioLayout from "../studio/StudioLayout.jsx";
 import StudioHome from "../studio/StudioHome.jsx";
+import StudioEngineering from "../studio/StudioEngineering.jsx";
 import StudioDiscipline from "../studio/StudioDiscipline.jsx";
 import { studioRoutes } from "../studio/studioRoutes.js";
 import { useAuth } from "../hooks/useAuth.js";
@@ -45,7 +46,7 @@ function App() {
         <Route path="/" element={<Entrance />} />
         <Route element={<StudioLayout />}>
           {studioRoutes.map(({ path, label, links }) => (
-            <Route key={path} path={path} element={links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />} />
+            <Route key={path} path={path} element={path === "/engineering" ? <StudioEngineering /> : links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />} />
           ))}
         </Route>
         <Route path="/login" element={<Login initiallyOpen />} />
