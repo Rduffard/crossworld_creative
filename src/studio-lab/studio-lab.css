@@ -64,6 +64,7 @@
 }
 .cw-lab-nav a:hover, .cw-lab-footer nav a:hover { color: var(--lab-gold); }
 .cw-lab-account { justify-self: end; }
+.cw-lab-account--signed-in { display: flex; gap: .4rem; }
 .cw-lab-account > * {
   display: inline-flex;
   min-height: 2.75rem;
@@ -78,6 +79,7 @@
   white-space: nowrap;
 }
 .cw-lab-account > *:hover { color: var(--lab-gold); border-color: currentColor; box-shadow: none; }
+.cw-lab-account--signed-in > * { min-width: 0; padding-inline: .6rem; font-size: .9rem; }
 
 .cw-lab-hero {
   display: grid;

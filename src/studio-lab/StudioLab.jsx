@@ -201,7 +201,7 @@ export default function StudioLab({ production = false }) {
   const account = useRef(null);
   const title = useRef(null);
   const signedInThisVisit = useRef(false);
-  const { user, loaded } = useAuth();
+  const { user, loaded, logout } = useAuth();
   const signedIn = Boolean(loaded && user);
   const from = location.state?.from;
   const returnTo = authRequired && (from?.pathname === "/settings" || from?.pathname === "/profile") ? from : null;
@@ -244,9 +244,15 @@ export default function StudioLab({ production = false }) {
           <nav aria-label="Studio disciplines" className="cw-lab-nav">
             {destinations.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}
           </nav>
-          <div className="cw-lab-account">
+          <div className={production && signedIn ? "cw-lab-account cw-lab-account--signed-in" : "cw-lab-account"}>
             {signedIn ? <Link ref={account} to="/settings">Account</Link> :
               <button ref={signIn} type="button" onClick={() => setAuthOpen(true)} aria-haspopup="dialog">{production ? "Account" : "Log in"}</button>}
+            {production && signedIn && (
+              <button type="button" onClick={async () => {
+                await logout();
+                navigate("/");
+              }}>Sign out</button>
+            )}
           </div>
         </header>
         <main id="cw-lab-main" tabIndex={-1}>
