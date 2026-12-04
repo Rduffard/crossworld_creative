@@ -1,6 +1,4 @@
-import { Link } from "react-router-dom";
 import logo from "../../../../assets/logo-noBG.png";
-import PreviewTransitionLink from "../../../../studio-preview/PreviewTransitionLink.jsx";
 import "./Landing.css";
 
 function Landing({ phase, onEnter, onTransitionEnd }) {
@@ -33,16 +31,6 @@ function Landing({ phase, onEnter, onTransitionEnd }) {
           >
             Enter
           </button>
-          {phase === "landing" && (
-            <div className="login__preview-links">
-              <PreviewTransitionLink className="login__preview-link" to="/studio-preview">
-                Explore the Studio — Preview
-              </PreviewTransitionLink>
-              <Link className="login__preview-link" to="/studio-lab">
-                Studio Lab — Experimental Preview
-              </Link>
-            </div>
-          )}
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import lintyPoster from "../studio-preview/art/linty-idle-poster.png";
+import lintyPoster from "./art/linty-idle-poster.png";
 import celebrationAtlas from "./art/linty-celebration.webp";
 import idleAtlas from "./art/linty-idle.webp";
 import timings from "./art/linty-timing.json";

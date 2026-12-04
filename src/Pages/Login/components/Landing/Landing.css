@@ -43,37 +43,6 @@
   position: relative;
 }
 
-.login__preview-links {
-  position: absolute;
-  top: calc(100% + .55rem);
-  left: 50%;
-  translate: -50% 0;
-  display: grid;
-  justify-items: center;
-  gap: .4rem;
-}
-
-.login__preview-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: .25rem .95rem;
-  border-radius: 999px;
-  border: 1px solid #c29a594d;
-  background: #211a1080;
-  color: #f1d9a9;
-  white-space: nowrap;
-  font-size: .9rem;
-  transition: background-color 200ms ease, border-color 200ms ease;
-}
-
-.login__preview-link:hover, .login__preview-link:focus-visible {
-  border-color: #d7b679;
-  background: #352815;
-  color: #fff1cf;
-}
-
 @media (max-height: 700px) {
   .login__landing .login__logo { width: min(560px, 72vw, 76dvh); }
 }
@@ -82,14 +51,4 @@
   .login__landing-stack { gap: 12px; transform: none; }
   .login__landing .login__logo { width: min(560px, 72vw, 48dvh); }
   .login__landing .login__tagline { margin: -22px 0 6px; }
-  .login__preview-links { position: static; translate: none; margin-top: .55rem; }
 }
-
-@media (max-height: 500px) and (min-width: 560px) {
-  .login__preview-links { grid-auto-flow: column; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login__preview-link { transition: none; }
-}
-

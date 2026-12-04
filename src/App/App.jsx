@@ -16,8 +16,10 @@ import Community from "../Pages/Community/Community";
 import CommunitySpace from "../Pages/Community/CommunitySpace";
 import Profile from "../Pages/Profile/Profile";
 import Settings from "../Pages/Settings/Settings";
-import StudioPreview from "../studio-preview/StudioPreview.jsx";
-import StudioLab from "../studio-lab/StudioLab.jsx";
+import StudioLayout from "../studio/StudioLayout.jsx";
+import StudioHome from "../studio/StudioHome.jsx";
+import StudioDiscipline from "../studio/StudioDiscipline.jsx";
+import { studioRoutes } from "../studio/studioRoutes.js";
 import { useAuth } from "../hooks/useAuth.js";
 import logo from "../assets/logo-noBG.png";
 
@@ -36,23 +38,17 @@ function Entrance() {
   return <StudioEntrance />;
 }
 
-function ProductionStudio() {
-  return (
-    <div data-studio-production>
-      <StudioLab production />
-    </div>
-  );
-}
-
 function App() {
   return (
     <div className="app">
       <Routes>
         <Route path="/" element={<Entrance />} />
-        <Route path="/studio" element={<ProductionStudio />} />
+        <Route element={<StudioLayout />}>
+          {studioRoutes.map(({ path, label, links }) => (
+            <Route key={path} path={path} element={links ? <StudioDiscipline label={label} links={links} /> : <StudioHome />} />
+          ))}
+        </Route>
         <Route path="/login" element={<Login initiallyOpen />} />
-        <Route path="/studio-preview/:section?" element={<StudioPreview />} />
-        <Route path="/studio-lab" element={<StudioLab />} />
 
         {/* Dashboard section (public) */}
         <Route path="/dashboard" element={<DashboardShell />}>
