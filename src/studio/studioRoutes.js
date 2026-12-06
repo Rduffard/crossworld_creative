@@ -1,3 +1,5 @@
+export const squashDemoUrl = "https://squash.crossworldcreative.com/public/demo";
+
 export const studioRoutes = [
   { label: "Studio", path: "/studio" },
   {

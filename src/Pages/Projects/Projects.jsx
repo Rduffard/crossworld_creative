@@ -1,12 +1,24 @@
 ﻿import { Link, useParams } from "react-router-dom";
 import { StudioHeading, StudioLink } from "../../studio/StudioPresentation";
+import { squashDemoUrl } from "../../studio/studioRoutes.js";
 import tide from "../../studio/art/tide.svg";
 
 const projects = [
   {
+    id: "squash",
+    title: "Squash",
+    label: "Software / Live and public demo",
+    intro: "A standalone QA and bug-tracking platform.",
+    detail: "Squash gives project teams a dedicated place to track defects and organize quality assurance work. The read-only public demo uses synthetic data.",
+    tech: "React, Express, MongoDB",
+    href: "https://squash.crossworldcreative.com",
+    action: "Open Squash",
+    symbol: "squash",
+  },
+  {
     id: "archipelago",
     title: "Sanguine Archipelago",
-    label: "Nautical fantasy / Live companion",
+    label: "Nautical fantasy / Sign-in required",
     intro: "A tabletop companion for an original world of fractured islands.",
     detail: "Create character sheets and organize campaigns in the Archipelago companion. The tabletop tools are built around the setting’s island world.",
     tech: "React, Express, MongoDB",
@@ -23,37 +35,35 @@ const projects = [
     symbol: "loom",
   },
   {
-    id: "squash",
-    title: "Squash",
-    label: "Software / Live",
-    intro: "A standalone QA and bug-tracking platform.",
-    detail: "Squash gives project teams a dedicated place to track defects and organize quality assurance work.",
-    tech: "React, Express, MongoDB",
-    href: "https://squash.crossworldcreative.com",
-    action: "Open Squash",
-    symbol: "squash",
+    id: "career",
+    title: "Crossworld Career",
+    label: "Software / Public project preview",
+    intro: "Career management and professional development in one workspace.",
+    detail: "Career brings together job discovery, opportunity review and application tracking. The application and its records are private.",
+    symbol: "crossworld",
   },
   {
     id: "wtwr",
-    title: "WTWR",
-    label: "Software / Demo",
+    title: "What to Wear",
+    label: "Software / Working demo",
     intro: "A weather-based outfit picker with a connected backend.",
-    detail: "The React application uses weather conditions to suggest clothing from the wardrobe.",
+    detail: "The React application uses weather conditions to suggest clothing from the wardrobe. Sign in to manage your wardrobe and edit your profile.",
     tech: "React, Express, weather API",
     href: "https://wtwr.crossworldcreative.com",
     action: "View demo",
     symbol: "wtwr",
   },
-  {
-    id: "crossworld",
-    title: "Crossworld Creative",
-    label: "Website / Live",
-    intro: "The studio’s home for games, software, music, and writing.",
-    detail: "The React frontend brings public showcases, cross-app community spaces, and account settings into one site.",
-    tech: "React, React Router, Vite",
-    symbol: "crossworld",
-  },
 ];
+
+const studioProject = {
+  id: "crossworld",
+  title: "Crossworld Creative",
+  label: "Website / Live",
+  intro: "The studio’s home for games, software, music, and writing.",
+  detail: "The React frontend brings public showcases, cross-app community spaces, and account settings into one site.",
+  tech: "React, React Router, Vite",
+  symbol: "crossworld",
+};
 
 function ProjectArt({ project }) {
   return project.art ? (
@@ -65,7 +75,7 @@ function ProjectArt({ project }) {
 
 export function ProjectDetail() {
   const { projectId } = useParams();
-  const project = projects.find(({ id }) => id === projectId);
+  const project = projectId === studioProject.id ? studioProject : projects.find(({ id }) => id === projectId);
   return (
     <article className="studio-page studio-project-detail">
       <Link className="studio-back" to="/dashboard/projects">← All projects</Link>
@@ -77,6 +87,7 @@ export function ProjectDetail() {
             <h2>About the project</h2>
             <p>{project.detail}</p>
             {project.tech && <p><strong>Built with</strong> {project.tech}</p>}
+            {project.id === "squash" && <StudioLink href={squashDemoUrl}>Open public Squash Demo</StudioLink>}
             {project.href && <StudioLink href={project.href}>{project.action}</StudioLink>}
             {project.id === "crossworld" && <StudioLink to="/dashboard">Explore the studio</StudioLink>}
           </div>
@@ -97,8 +108,8 @@ export default function Projects() {
           <p className="studio-kicker">{featured.label}</p>
           <h2>{featured.title}</h2>
           <p>{featured.intro}</p>
-          <StudioLink to="/dashboard/projects/archipelago">Project details</StudioLink>
-          <StudioLink href={featured.href}>{featured.action}</StudioLink>
+          <StudioLink to={featured.id}>Project details</StudioLink>
+          <StudioLink href={squashDemoUrl}>Open public Squash Demo</StudioLink>
         </div>
       </section>
       <ul className="project-ledger">
@@ -114,6 +125,7 @@ export default function Projects() {
           </li>
         ))}
       </ul>
+      <StudioLink to={studioProject.id}>About Crossworld Creative</StudioLink>
     </div>
   );
 }

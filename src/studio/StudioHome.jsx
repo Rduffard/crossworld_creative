@@ -56,11 +56,11 @@ function Work({ paused }) {
         <article className="cw-lab-writing cw-lab-panel" id="writing" tabIndex={-1} aria-labelledby="cw-lab-writing-title">
           <div className="cw-lab-paper-lines" aria-hidden="true" />
           <div className="cw-lab-panel-text">
-            <p className="cw-lab-eyebrow">Writing · Novel in progress</p>
+            <p className="cw-lab-eyebrow">Writing · Published digital edition</p>
             <h3 id="cw-lab-writing-title">Taxi Cop<span aria-hidden="true" className="cw-lab-cursor">_</span></h3>
             <p>A sci-fi noir about grief and multiversal desperation, set in the city of Bastion.</p>
             <div className="cw-lab-link-row">
-              <Link to="/dashboard/literature/taxi-cop">Explore the novel</Link>
+              <Link to="/writing/taxi-cop">Read the digital edition</Link>
               <Link to="/writing">More writing</Link>
             </div>
           </div>
@@ -106,8 +106,8 @@ export default function StudioHome() {
         <section className="cw-lab-community" id="community" aria-labelledby="cw-lab-community-title" tabIndex={-1}>
           <p className="cw-lab-eyebrow">Community</p>
           <h2 id="cw-lab-community-title">Find your people.</h2>
-          <p>Visit the project discussions and studio announcements. Dedicated project forums and live chat rooms are planned.</p>
-          <Link className="cw-lab-text-link" to="/dashboard/community">Browse community spaces</Link>
+          <p>Browse public discussions and studio announcements in the Common Room. Sign in to join conversations and access chat.</p>
+          <Link className="cw-lab-text-link" to="/community">Browse the Common Room</Link>
         </section>
       </div>
       <section className="cw-lab-about cw-lab-wrap" id="about" tabIndex={-1} aria-labelledby="cw-lab-about-title">

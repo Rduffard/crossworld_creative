@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import LintyEdge from "./LintyEdge.jsx";
+import { squashDemoUrl } from "./studioRoutes.js";
 import { contact } from "./studioUpdates.js";
 import "./studio-engineering.css";
 
@@ -90,9 +91,10 @@ export default function StudioEngineering() {
         <div>
           <p className="cw-eng-label">Live product / QA workflow</p>
           <h2 id="cw-eng-squash">Squash</h2>
-          <p className="cw-eng-lead">Track defects from report to closure and keep project work in view.</p>
+          <p className="cw-eng-lead">Track defects from report to closure and keep project work in view. The read-only demo uses synthetic project data.</p>
           <div className="cw-eng-links">
-            <a className="cw-lab-button" href="https://squash.crossworldcreative.com">Open Squash</a>
+            <a className="cw-lab-button" href={squashDemoUrl}>Open public Squash Demo</a>
+            <a href="https://squash.crossworldcreative.com">Open Squash</a>
             <a href="https://drive.google.com/file/d/1DIwfEbfLLPEC31r-mL7Kx7jRrh3YA7Bg/view">Watch walkthrough</a>
             <a href="https://github.com/rduffard/squash">Frontend source</a>
           </div>
@@ -117,7 +119,7 @@ export default function StudioEngineering() {
       <section className="cw-eng-other" aria-labelledby="cw-eng-other-title">
         <h2 id="cw-eng-other-title">More engineering work</h2>
         <article>
-          <div><p className="cw-eng-label">Live companion</p><h3>Sanguine Archipelago</h3></div>
+          <div><p className="cw-eng-label">Live companion / Sign-in required</p><h3>Sanguine Archipelago</h3></div>
           <div><p>A tabletop companion with character sheets and campaign organization. Backend tests exercise character progression, inventory and campaign membership.</p>
             <div className="cw-eng-links"><a href="https://archipelago.crossworldcreative.com">Open Archipelago</a></div>
           </div>
@@ -129,8 +131,10 @@ export default function StudioEngineering() {
           </div>
         </article>
         <article>
-          <div><p className="cw-eng-label">Coming Soon</p><h3>Crossworld Career</h3></div>
-          <div><p>A career management platform focused on job discovery, intelligent opportunity matching and application tracking.</p></div>
+          <div><p className="cw-eng-label">Public project preview</p><h3>Crossworld Career</h3></div>
+          <div><p>A career management project for job discovery, opportunity review and application tracking. The workspace is private.</p>
+            <div className="cw-eng-links"><Link to="/dashboard/projects/career">View the Career preview</Link></div>
+          </div>
         </article>
         <article>
           <div><p className="cw-eng-label">Working demo</p><h3>What to Wear</h3></div>
