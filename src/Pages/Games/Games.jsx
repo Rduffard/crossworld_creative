@@ -5,7 +5,7 @@ import tide from "../../studio/art/tide.svg";
 export function TaxiCopGame() {
   return (
     <article className="studio-page studio-games studio-detail">
-      <Link className="studio-back" to="/dashboard/games">← Games</Link>
+      <Link className="studio-back" to="/games">← Games</Link>
       <StudioHeading title="Taxi Cop" label="Action noir / Game concept" intro="A sci-fi action concept that brings noir, absurdity, and a strange future ride together." />
       <StudioLink to="/dashboard/literature/taxi-cop">Explore the novel</StudioLink>
     </article>
