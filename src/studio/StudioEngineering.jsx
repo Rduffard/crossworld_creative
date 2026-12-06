@@ -95,13 +95,13 @@ export default function StudioEngineering() {
           <div className="cw-eng-links">
             <a className="cw-lab-button" href={squashDemoUrl}>Open public Squash Demo</a>
             <a href="https://squash.crossworldcreative.com">Open Squash</a>
-            <a href="https://drive.google.com/file/d/1DIwfEbfLLPEC31r-mL7Kx7jRrh3YA7Bg/view">Watch walkthrough</a>
-            <a href="https://github.com/rduffard/squash">Frontend source</a>
+            <a href="https://drive.google.com/file/d/1DIwfEbfLLPEC31r-mL7Kx7jRrh3YA7Bg/view">Watch early Squash walkthrough</a>
+            <a href="https://github.com/Rduffard/squash/tree/305e03bf24893bfe3fefad93fb7bb1c7f514f226">Frontend source</a>
           </div>
         </div>
         <dl className="cw-eng-notes">
-          <div><dt>Defects and delivery</dt><dd>Projects track defect status and priority. Teams can link QA defects to work items, and the Kanban and Work Tree use the same API.</dd></div>
-          <div><dt>GitHub integration</dt><dd>A linked repository supplies open issues and repository details. The panel has its own loading and error states so the rest of the workspace stays usable.</dd></div>
+          <div><dt>Defects and delivery</dt><dd>The Kanban and Work Tree read the same work graph. Teams can link a bug to a testing task and keep the same bug through correction and validation.</dd></div>
+          <div><dt>GitHub links</dt><dd>A project can link to its repository from Project Overview.</dd></div>
           <div><dt>Draft recovery</dt><dd>If access changes mid-edit, Squash hides the project and retains the draft in memory. Reopening it requires a fresh access check, and the API independently checks write permissions and ticket revisions.</dd></div>
         </dl>
       </section>
@@ -111,7 +111,12 @@ export default function StudioEngineering() {
           <p className="cw-eng-label">Platform / Automated testing / CI/CD</p>
           <h2 id="cw-eng-platform-title">How Crossworld ships</h2>
           <p className="cw-eng-lead">A shared backend supports separate products. Each release moves through checks that exercise application behavior before deployment.</p>
-          <p className="cw-eng-platform-note">Squash also has a browser release suite for workflows that cross the UI and API, including work management and project access.</p>
+          <p className="cw-eng-platform-note">The Squash browser suite checks work management and project access across the UI and API.</p>
+          <div className="cw-eng-links">
+            <a href="https://github.com/Rduffard/squash/blob/305e03bf24893bfe3fefad93fb7bb1c7f514f226/tests/release-browser.mjs">Squash browser tests</a>
+            <a href="https://github.com/Rduffard/crossworld_backend/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/workflows/ci.yml">Backend CI</a>
+            <a href="https://github.com/Rduffard/crossworld_backend/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/scripts/activate-runtime.sh">Activation and rollback</a>
+          </div>
         </div>
         <ReleaseDiagram />
       </section>
