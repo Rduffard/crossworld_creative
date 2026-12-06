@@ -1,5 +1,6 @@
 ﻿import { Link } from "react-router-dom";
 import { StudioHeading, StudioLink } from "../../studio/StudioPresentation";
+import { southernImplicationAvailability } from "../../studio/studioRoutes.js";
 
 export function SoloProjects() {
   return (
@@ -18,7 +19,7 @@ export default function Music() {
       </StudioHeading>
       <ul className="music-tracklist">
         <li><div><h2>Pale Shelter</h2><p>Band</p></div><StudioLink href="https://paleshelter.crossworldcreative.com">Visit Pale Shelter</StudioLink></li>
-        <li><div><h2>The Southern Implication</h2><p>Band</p></div><StudioLink href="https://thesouthernimplication.crossworldcreative.com">Visit The Southern Implication</StudioLink></li>
+        <li><div><h2>The Southern Implication</h2><p>Band · {southernImplicationAvailability}</p></div></li>
         <li><div><h2>Solo projects</h2><p>Recordings and experiments</p></div><StudioLink to="solo-projects">Explore solo projects</StudioLink></li>
       </ul>
     </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
+import { southernImplicationAvailability } from "./studioRoutes.js";
 import { contact, updates } from "./studioUpdates.js";
 import LintyDesk from "./LintyDesk.jsx";
 import RecordArt from "./RecordArt.jsx";
@@ -45,7 +46,7 @@ function Work({ paused }) {
             <h3 id="cw-lab-music-title">On the<br />turntable</h3>
             <div className="cw-lab-link-row">
               <a href="https://paleshelter.crossworldcreative.com">Pale Shelter</a>
-              <a href="https://thesouthernimplication.crossworldcreative.com">The Southern Implication</a>
+              <span>The Southern Implication · {southernImplicationAvailability}</span>
             </div>
             <button type="button" onClick={() => setRecordPaused(!recordPaused)} disabled={paused} className="cw-lab-small-control">
               {recordPaused || paused ? "Play record animation" : "Pause record animation"}

@@ -1,4 +1,5 @@
 export const squashDemoUrl = "https://squash.crossworldcreative.com/public/demo";
+export const southernImplicationAvailability = "Listening link currently unavailable.";
 
 export const studioRoutes = [
   { label: "Studio", path: "/studio" },
@@ -25,7 +26,7 @@ export const studioRoutes = [
     path: "/music",
     links: [
       ["Pale Shelter", "https://paleshelter.crossworldcreative.com"],
-      ["The Southern Implication", "https://thesouthernimplication.crossworldcreative.com"],
+      ["The Southern Implication", null, southernImplicationAvailability],
       ["Solo projects", "/music/solo-projects"],
     ],
   },
