@@ -1,8 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../utils/api.js";
+import { api, identityOrigin, replacementIdentity, STORAGE_KEY } from "../utils/api.js";
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "cw_auth";
 
 function readStoredAuth() {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -52,6 +51,10 @@ export function AuthProvider({ children }) {
   }, [auth, loaded]);
 
   const login = useCallback(async ({ email, password }) => {
+    if (replacementIdentity) {
+      window.location.assign(identityOrigin + "/sign-in");
+      return;
+    }
     const { token, user, owner } = await api.signin({ email, password });
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ token }));
@@ -64,6 +67,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signup = useCallback(async ({ name, avatar, email, password }) => {
+    if (replacementIdentity) {
+      window.location.assign(identityOrigin + "/register");
+      return;
+    }
     await api.signup({ name, avatar, email, password });
     return login({ email, password });
   }, [login]);

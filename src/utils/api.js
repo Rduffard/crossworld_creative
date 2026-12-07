@@ -1,6 +1,8 @@
 // src/utils/api.js
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
-const STORAGE_KEY = "cw_auth";
+export const replacementIdentity = import.meta.env.VITE_CROSSWORLD_IDENTITY_AUTHORITY === "replacement";
+export const identityOrigin = replacementIdentity ? "https://account.crossworldcreative.com" : API_BASE;
+export const STORAGE_KEY = replacementIdentity ? "cw_auth_replacement" : "cw_auth";
 
 function getToken() {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -31,7 +33,8 @@ async function request(
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const base = /^\/(?:auth\/|users\/me(?:\/|$))/.test(path) ? identityOrigin : API_BASE;
+  const res = await fetch(`${base}${path}`, {
     method,
     headers,
     signal,
