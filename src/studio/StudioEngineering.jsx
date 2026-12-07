@@ -136,9 +136,9 @@ export default function StudioEngineering() {
           </div>
         </article>
         <article>
-          <div><p className="cw-eng-label">Public project preview</p><h3>Crossworld Career</h3></div>
-          <div><p>A career management project for job discovery, opportunity review and application tracking. The workspace is private.</p>
-            <div className="cw-eng-links"><Link to="/dashboard/projects/career">View the Career preview</Link></div>
+          <div><p className="cw-eng-label">Coming soon</p><h3>Crossworld Career</h3></div>
+          <div><p>A career management project for job discovery, opportunity review and application tracking. The private workspace is currently offline.</p>
+            <div className="cw-eng-links"><Link to="/dashboard/projects/career">About Crossworld Career</Link></div>
           </div>
         </article>
         <article>

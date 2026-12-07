@@ -1,4 +1,4 @@
-﻿import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { StudioHeading, StudioLink } from "../../studio/StudioPresentation";
 import { squashDemoUrl } from "../../studio/studioRoutes.js";
 import tide from "../../studio/art/tide.svg";
@@ -37,9 +37,9 @@ const projects = [
   {
     id: "career",
     title: "Crossworld Career",
-    label: "Software / Public project preview",
+    label: "Software / Coming soon",
     intro: "Career management and professional development in one workspace.",
-    detail: "Career brings together job discovery, opportunity review and application tracking. The application and its records are private.",
+    detail: "Crossworld Career is being rebuilt. The private workspace is currently offline.",
     symbol: "crossworld",
   },
   {
