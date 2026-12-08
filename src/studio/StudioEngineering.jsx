@@ -114,8 +114,8 @@ export default function StudioEngineering() {
           <p className="cw-eng-platform-note">The Squash browser suite checks work management and project access across the UI and API.</p>
           <div className="cw-eng-links">
             <a href="https://github.com/Rduffard/squash/blob/305e03bf24893bfe3fefad93fb7bb1c7f514f226/tests/release-browser.mjs">Squash browser tests</a>
-            <a href="https://github.com/Rduffard/crossworld_backend/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/workflows/ci.yml">Backend CI</a>
-            <a href="https://github.com/Rduffard/crossworld_backend/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/scripts/activate-runtime.sh">Activation and rollback</a>
+            <a href="https://github.com/Rduffard/crossworld_backend_mern/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/workflows/ci.yml">Backend CI</a>
+            <a href="https://github.com/Rduffard/crossworld_backend_mern/blob/c6b439f2100a3aa4ecb4cfd7d771372275c3ed97/.github/scripts/activate-runtime.sh">Activation and rollback</a>
           </div>
         </div>
         <ReleaseDiagram />
