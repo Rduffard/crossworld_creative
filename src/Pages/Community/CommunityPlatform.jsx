@@ -1,8 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, NavLink, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { io } from "socket.io-client";
+import { connectCommunitySignalR } from "../../community/signalr.js";
 import { useAuth } from "../../hooks/useAuth.js";
-import { requestJson } from "../../utils/api.js";
+import { requestJson, STORAGE_KEY } from "../../utils/api.js";
 import LintyDesk from "../../studio/LintyDesk.jsx";
 import Chat from "../../community/Chat.jsx";
 import { Discussions, Discussion } from "../../community/Forum.jsx";
@@ -215,18 +216,20 @@ export default function CommunityPlatform() {
   const { paused, openAuth } = useOutletContext();
   const { "*": route = "" } = useParams();
   const [section, slug, view, resource] = route.split("/");
-  const client = useMemo(() => createCommunityClient({
-    request: requestJson,
-    connect: () => io((import.meta.env.VITE_API_BASE_URL || "http://localhost:3001") + "/community", {
-      auth: (next) => {
-        let stored;
-        try { stored = JSON.parse(localStorage.getItem("cw_auth"))?.token; } catch { /* Existing session may have ended. */ }
-        next({ token: stored ?? token });
-      },
-      autoConnect: false,
-      forceNew: true,
-    }),
-  }), [token]);
+  const client = useMemo(() => {
+    const base = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
+    const accessToken = () => {
+      let stored;
+      try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY))?.token; } catch { /* Existing session may have ended. */ }
+      return stored ?? token ?? "";
+    };
+    return createCommunityClient({
+      request: requestJson,
+      connect: () => import.meta.env.VITE_COMMUNITY_REALTIME === "signalr"
+        ? connectCommunitySignalR(base, accessToken)
+        : io(base + "/community", { auth: next => next({ token: accessToken() }), autoConnect: false, forceNew: true }),
+    });
+  }, [token]);
   return (
     <div className="cw-community cw-lab-wrap">
       {section === "spaces" && slug ? <CommunitySpace key={slug + ":" + (objectId(user) ?? "guest")}

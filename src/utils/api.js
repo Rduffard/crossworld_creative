@@ -1,6 +1,6 @@
 // src/utils/api.js
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001";
-const STORAGE_KEY = "cw_auth";
+export const STORAGE_KEY = "cw_auth";
 
 function getToken() {
   const raw = localStorage.getItem(STORAGE_KEY);
